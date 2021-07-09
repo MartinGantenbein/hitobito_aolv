@@ -1,5 +1,5 @@
-# Hinweise für Administratoren
-Administratoren verwalten Mitglieder und Teams. Dabei ist es wichtig,
+# Hinweise für Administrator:innen
+Administrator:innen verwalten Mitglieder und Teams. Dabei ist es wichtig,
 das [Rollenkonzept](roles.md) und die damit verbundenen Belange betreffend
 [Datenzugriff](security.md) zu verstehen und zu berücksichtigen.
 
@@ -8,13 +8,14 @@ Die Verwaltung von Mitgliedern umfasst die folgenden Aufgaben:
 * Erfassung und Mutation der Mitgliederdaten
 * Zuordnung von Rollen gemäss [Rollenkonzept](roles.md)
 * Entziehung von Rollen bei Austritten / Änderung der Aufgaben
-* Versand von Logins an Administratoren, Leiter und eventuell Mitglieder
+* Versand von Logins an Administrator:innen, Leitende und eventuell
+  Mitglieder
 * Erstellung von Mailing-Listen
 
 ### Löschen von Personen
-Bei Austritten aus dem Verein werden der enstsprechenden Person nur die
+Bei Austritten aus dem Verein wird der entsprechenden Person nur die
 Rolle im Verein entzogen, eine Löschung ist nicht vorgesehen. In begründeten
-Fällen (z.B. Duplikat) kann der Verbands-Administrator eine Löschung
+Fällen (z.B. Duplikat) kann ein:e Verbands-Administrator:in eine Löschung
 vornehmen.
 
 ### Tags
@@ -34,7 +35,7 @@ und Vereine sind gebeten, diese Tags aktuell zu halten:
 ## Verwaltung von Teams und Gruppierungen
 Dies beinhaltet:
 * Erfassen von Teams und Gruppierungen
-* Instruktion von Team-Administratoren
+* Instruktion von Team-Administrator:innen
 * Entfernen von Teams und Gruppierungen, wenn angezeigt
 
 ## Hierarchie der Mitgliedschaften
@@ -59,8 +60,8 @@ zugeordnet werden, damit sie bei der Mitgliederzählung und beim News-Versand
 korrekt ausgeschlossen werden.
 
 ### Beispiele
-* vereinsexterne OK-Mitglieder (TD, Helfer vom Turnverein, ...)
-* Lagerteilnehmer aus anderen Vereinen
-* Kursteilnehmer, die (noch) nicht Vereinsmitglied sind
-* J+S-Coach, der nicht Vereinsmitglied ist (aber im Team _Nachwuchsgruppe_ sein
-sollte um die entsprechenden Informationen zu erhalten)
+* vereinsexterne OK-Mitglieder (TD, Helfende vom Turnverein, ...)
+* Lagerteilnehmende aus anderen Vereinen
+* Kursteilnehmende, die (noch) nicht Vereinsmitglieder sind
+* J+S-Coaches, die nicht Vereinsmitglieder sind (aber im Team _Nachwuchsgruppe_
+  sein sollten, um die entsprechenden Informationen zu erhalten)
