@@ -19,6 +19,7 @@ db/schema.rb.diff
 /migration/
 
 # reports
+coverage/
 spec/coverage
 spec/reports
 brakeman-output.tabs
