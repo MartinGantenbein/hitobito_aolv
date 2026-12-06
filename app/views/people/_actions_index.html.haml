@@ -21,6 +21,8 @@
 - if can?(:edit, @group)
   = dropdown_people_export(index_full_ability?)
 
+= render_extensions :actions_export_index
+
 = action_button(t('global.button.print'), 'javascript:window.print();', :print)
 
 - if can?(:manage_person_duplicates, @group)

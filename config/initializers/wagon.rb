@@ -19,5 +19,5 @@ Rails.application.config.to_prepare do
                                TableDisplays::PublicColumn,
                                ["person.sicard"])
 
-  Event::ParticipationContactData.contact_attrs += [:sicard]
+  Event.possible_contact_attrs += [:sicard] unless Event.possible_contact_attrs.include?(:sicard)
 end

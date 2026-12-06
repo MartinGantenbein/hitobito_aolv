@@ -12,10 +12,10 @@
   = Dropdown::Event::RoleAdd.new(self, @group, @event)
 
 - if can?(:create_invoices_from_list, @group)
-  = invoice_button(people: entries.collect(&:person))
+  = invoice_button(people: entries.collect(&:person), filter: params, event: @event)
 
 - if can?(:edit, @group)
-  = dropdown_people_export(can?(:show_details, entries.first))
+  = dropdown_people_export(can?(:index_full_participations, @event))
 
 = action_button(t('global.button.print'), 'javascript:window.print();', :print)
 
