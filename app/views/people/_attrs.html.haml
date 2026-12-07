@@ -3,35 +3,32 @@
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/hitobito/hitobito.
 
--# NOTE:   This partial overrides app/views/people/_attrs.html.haml from the base application
--#         and might need update when the base application is modified
--#         Overriden to remove the qualifications extension 
-
 #main.row
   %article.col-lg
     = render 'contact_data', person: entry, only_public: cannot?(:show_details, entry)
     - if can?(:show_details, entry)
-      %h2= t('.additional_data')
-      %div
-        = render_attrs(entry, :birthday, :gender)
+      %section
+        %h2= t('.additional_data')
+        %div
+          = render_attrs(entry, :birthday, :gender)
 
-        = render_extensions :details, locals: { show_full: can?(:show_full, entry) }
+          = render_extensions :details, locals: { show_full: can?(:show_full, entry) }
 
-        - if can?(:update, entry)
-          = render_attrs(entry, :created_info, :updated_info, :login_status)
-        - else
-          = render_attrs(entry, :created_info, :updated_info)
-        - FeatureGate.if(:person_language) do
-          = render_attrs(entry, :language)
+          = render_attrs(entry, :id)
+          = render_present_attrs(entry, :created_info, :updated_info)
+          - if can?(:update, entry)
+            = render_present_attrs(entry, :login_status)
 
-        - FeatureGate.if(:self_registration_reason) do
-          = render_present_attrs(entry, :self_registration_reason_text)
+          - if Person.language_labels.many?
+            = render_attrs(entry, :language)
 
-        = render 'people_relations'
+          - FeatureGate.if(:self_registration_reason) do
+            = render_present_attrs(entry, :self_registration_reason_text)
 
       - if entry.additional_information?
-        %h2= Person.human_attribute_name(:additional_information)
-        %p.multiline= safe_auto_link(entry.additional_information)
+        %section
+          %h2= Person.human_attribute_name(:additional_information)
+          %p.multiline= safe_auto_link(entry.additional_information)
 
     = render_extensions :show_left
 
@@ -40,15 +37,22 @@
 
   - if can?(:show_full, entry)
     %aside.col-lg-5.offset-lg-1
+      = render_extensions :data_quality
       = render 'tags'
+      = render 'passes_aside'
       = render 'roles'
       = render 'add_requests'
       = render 'event_aside', title: Event::Application.model_name.human(count: 2), collection: entry.pending_applications
-      = render 'event_aside', title: upcoming_events_title, collection: entry.upcoming_events
+      - if entry.respond_to?(:upcoming_participations_grouped)
+        - entry.upcoming_participations_grouped.each do |event_class, participations|
+          = render 'participation_aside', title: upcoming_events_title(event_class), collection: participations
+      - elsif entry.respond_to?(:upcoming_events)
+        = render 'event_aside', title: upcoming_events_title, collection: entry.upcoming_events
 
       = render_extensions :show_event
 
-      -#= render 'qualifications', show_buttons: true
-
       = render(HouseholdAsideComponent.new(person: entry, group: @group))
+
+      = render 'people_managers_aside'
+
       = render_extensions :show_right

@@ -1,20 +1,15 @@
-# encoding: utf-8
-
 module Aolv::Person
   extend ActiveSupport::Concern
 
-  included do
-    Person::PUBLIC_ATTRS << :title
-    
-    alias_method_chain :full_name, :title
+  prepended do
+    Person::PUBLIC_ATTRS << :title unless Person::PUBLIC_ATTRS.include?(:title)
+    self.used_attributes = used_attributes + [:title] unless used_attributes.include?(:title)
   end
-  
-  private
-  
-  def full_name_with_title(format = :default)
+
+  def full_name(format = :default)
     case format
-    when :list, :print_list then "#{full_name_without_title(format)}"
-    else "#{title} #{full_name_without_title(format)}".strip
+    when :list, :print_list then super
+    else "#{title} #{super}".strip
     end
   end
 end

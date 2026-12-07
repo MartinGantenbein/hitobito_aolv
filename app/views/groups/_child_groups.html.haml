@@ -6,10 +6,12 @@
 - @sub_groups.each do |label, groups|
   = section_table(label, groups) do |item|
     :ruby
-      internal_under_20 = Person.in_or_below(item).where("birthday >= makedate(?,1) AND roles.type not like '%::ExternalMember'", Date.today.year - 20).count
-      internal_over_20  = Person.in_or_below(item).where("birthday <  makedate(?,1) AND roles.type not like '%::ExternalMember'", Date.today.year - 20).count
-      internal_unknown  = Person.in_or_below(item).where("birthday is null AND roles.type not like '%::ExternalMember'").count
-      external_total    = Person.in_or_below(item).where("roles.type like '%::ExternalMember'").count
+      cutoff = Date.new(Date.current.year - 20, 1, 1)
+      internal = Person.in_or_below(item).where.not(roles: { type: "Role::ExternalMember" })
+      internal_under_20 = internal.where("birthday >= ?", cutoff).count
+      internal_over_20  = internal.where("birthday < ?", cutoff).count
+      internal_unknown  = internal.where(birthday: nil).count
+      external_total    = Person.in_or_below(item).where(roles: { type: "Role::ExternalMember" }).count
     %td
       = link_to(item.to_s, group_path(item.id))
 

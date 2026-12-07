@@ -18,14 +18,14 @@ module HitobitoAolv
       # extend application classes here
 
       # models
-      Group.send        :include, Aolv::Group
-      Person.send       :include, Aolv::Person
+      Group.include Aolv::Group
+      Person.prepend Aolv::Person
 
       #domain
-      Export::Tabular::People::PeopleAddress.send :include, Aolv::Export::Tabular::People::PeopleAddress
+      Export::Tabular::People::PeopleAddress.prepend Aolv::Export::Tabular::People::PeopleAddress
 
       # controllers
-      PeopleController.send :include, Aolv::PeopleController
+      PeopleController.include Aolv::PeopleController
       # rubocop:enable SingleSpaceBeforeFirstArg
     end
 

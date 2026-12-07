@@ -10,8 +10,15 @@ zeus.json
 
 # ignore Gemfile.lock for wagons
 Gemfile.lock
+Gemfile.local*
+
+# generated database schema
+db/schema.rb
+db/schema.rb.diff
+/migration/
 
 # reports
+coverage/
 spec/coverage
 spec/reports
 brakeman-output.tabs
