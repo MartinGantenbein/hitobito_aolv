@@ -1,4 +1,4 @@
--#  Copyright (c) 2015, Aargauer OL Verband (AOLV). This file is part of
+-#  Copyright (c) 2015-2026, Aargauer OL Verband (AOLV). This file is part of
 -#  hitobito and licensed under the Affero General Public License version 3
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/hitobito/hitobito.
@@ -6,8 +6,9 @@
 - @sub_groups.each do |label, groups|
   = section_table(label, groups) do |item|
     :ruby
-      internal_under_20 = Person.in_or_below(item).where("birthday >= makedate(?,1) AND roles.type not like '%::ExternalMember'", Date.today.year - 20).count
-      internal_over_20  = Person.in_or_below(item).where("birthday <  makedate(?,1) AND roles.type not like '%::ExternalMember'", Date.today.year - 20).count
+      cutoff = Date.new(Date.today.year - 20, 1, 1)
+      internal_under_20 = Person.in_or_below(item).where("birthday >= ? AND roles.type not like '%::ExternalMember'", cutoff).count
+      internal_over_20  = Person.in_or_below(item).where("birthday <  ? AND roles.type not like '%::ExternalMember'", cutoff).count
       internal_unknown  = Person.in_or_below(item).where("birthday is null AND roles.type not like '%::ExternalMember'").count
       external_total    = Person.in_or_below(item).where("roles.type like '%::ExternalMember'").count
     %td
