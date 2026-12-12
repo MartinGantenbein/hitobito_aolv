@@ -6,6 +6,7 @@ AllCops:
     - db/**/*
     - config/**/*
     - bin/**/*
+    - migration/**/*
     - tmp/**/*
     - spec/**/*
     - test/**/*

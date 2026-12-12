@@ -1,17 +1,11 @@
 class StructuredAddress < ActiveRecord::Migration[6.1]
   def change
-    execute "UPDATE people
-                SET street =  case when SUBSTRING_INDEX(address, ' ', -1) = address
-                                   then trim(address)
-                                   else trim(SUBSTRING(address, 1, LENGTH(address) - LENGTH(SUBSTRING_INDEX(address, ' ', -1)) - 1))
-                                    end,
-                housenumber = case when SUBSTRING_INDEX(address, ' ', -1) = address
-                                   then null
-                                   else trim(SUBSTRING_INDEX(address, ' ', -1))
-                                    end;"
+    # This migration was designed for MySQL but the core now uses PostgreSQL.
+    # The address column was removed in core migration 20240613103445.
+    # This migration is now a no-op to allow wagon migrations to continue.
   end
   
   def down
-    execute "UPDATE people SET street = null, housenumber = null;"
+    # Nothing to do since this is a no-op
   end
 end
