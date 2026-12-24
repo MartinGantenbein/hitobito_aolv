@@ -1,0 +1,63 @@
+diff --git a/Dockerfile b/Dockerfile
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -9,7 +9,7 @@
+ ARG YARN_VERSION="1.22.19"
+ 
+ # Packages
+-ARG BUILD_PACKAGES="nodejs git build-essential libpq-dev libvips42"
++ARG BUILD_PACKAGES="nodejs git build-essential libicu-dev libpq-dev libvips42"
+ ARG RUN_PACKAGES="shared-mime-info pkg-config libpq-dev libjemalloc-dev libjemalloc2 libvips42"
+ 
+ # Scripts
+@@ -88,7 +88,7 @@
+ #          Build Stage          #
+ #################################
+ 
+-FROM ruby:${RUBY_VERSION} AS build
++FROM ruby:${RUBY_VERSION}-trixie AS build
+ 
+ # arguments for steps
+ ARG HOME
+@@ -170,7 +170,7 @@
+ #################################
+ 
+ # This image will be replaced by Openshift
+-FROM ruby:${RUBY_VERSION}-slim AS app
++FROM ruby:${RUBY_VERSION}-slim-trixie AS app
+ 
+ # arguments for steps
+ ARG RUN_PACKAGES
+@@ -197,18 +197,18 @@
+ # Set runtime shell
+ SHELL ["/bin/bash", "-c"]
+ 
+-# Add user
+-RUN adduser --disabled-password --uid 1001 --gid 0 --gecos "" app
+-
+ # Install dependencies, remove apt!
+ RUN    export DEBIAN_FRONTEND=noninteractive \
+     && apt-get update \
+     && apt-get upgrade -y \
+-    && apt-get install -y ${RUN_PACKAGES} vim curl less \
++    && apt-get install -y ${RUN_PACKAGES} adduser libicu76 vim curl less \
+     && apt-get clean \
+     && rm -rf /var/cache/apt/archives/* /var/lib/apt/lists/* /tmp/* /var/tmp/* \
+     && truncate -s 0 /var/log/*log
+ 
++# Add user
++RUN adduser --disabled-password --uid 1001 --gid 0 --comment "" app
++
+ ENV LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so.2
+ 
+ # Copy deployment ready source code from build
+@@ -236,7 +236,8 @@
+ # Use cached gems
+ RUN    bundle config set --local deployment 'true' \
+     && bundle config set --local without ${BUNDLE_WITHOUT_GROUPS} \
+-    && bundle install
++    && bundle install \
++    && bundle exec ruby -rcharlock_holmes -e ''
+ 
+ # These args contain build information. Also see build stage.
+ # They change with each build, so only define them here for optimal layer caching.
