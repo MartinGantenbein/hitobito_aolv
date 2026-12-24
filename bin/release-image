@@ -183,6 +183,9 @@ version = ENV.fetch("AOLV_RELEASE_VERSION")
 raise "AOLV version mismatch" unless HitobitoAolv::VERSION == version
 raise "AOLV gem version mismatch" unless HitobitoAolv::Wagon.instance.version.to_s == version
 raise "AOLV person extension not loaded" unless Person.ancestors.include?(Aolv::Person)
+Dir.glob(["db/migrate/*.rb", "vendor/wagons/*/db/migrate/*.rb"]).each do |path|
+  raise "Unreadable migration file: #{path}" unless File.readable?(path)
+end
 raise "CSS assets missing" unless Dir.glob("public/assets/**/*.css").any?
 raise "JavaScript assets missing" unless Dir.glob("public/assets/**/*.js").any?
 RUBY

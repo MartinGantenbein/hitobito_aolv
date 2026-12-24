@@ -15,8 +15,9 @@ case ARGV.first
 when "build"
   context = ARGV.last
   files = %w[hitobito/Dockerfile hitobito_aolv/README.md]
-  readable_sources = files.all? do |file|
-    (File.stat(File.join(context, file)).mode & 0o444) == 0o444
+  readable_sources = Dir.glob(File.join(context, "**", "*"), File::FNM_DOTMATCH)
+    .select { |file| File.file?(file) }.all? do |file|
+    (File.stat(file).mode & 0o444) == 0o444
   end
   File.write(ENV.fetch("DOCKER_LOG"), JSON.generate(
     "arguments" => ARGV,

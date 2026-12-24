@@ -93,8 +93,37 @@ RSpec.describe "bin/build-image" do
     expect(status.success?).to be(true), stderr
     expect(stdout).to start_with("sha256:")
     expect(JSON.parse(File.read(@docker_log)).fetch("dockerfile")).to include("# Patched fixture")
+    expect(JSON.parse(File.read(@docker_log)).fetch("readable_sources")).to be(true)
     expect(File.read(File.join(@core, "Dockerfile"))).to eq("Uncommitted core\n")
     expect(Dir.children(temporary)).to be_empty
+  end
+
+  it "keeps patched migration files readable by the non-root runtime user" do
+    migration_path = "db/migrate/20251118111642_example.rb"
+    FileUtils.mkdir_p(File.join(@core, "db/migrate"))
+    File.write(File.join(@core, migration_path), "class OriginalMigration\nend\n")
+    git(@core, "add", migration_path)
+    git(@core, "commit", "--quiet", "-m", "Add migration fixture")
+    core_commit = git(@core, "rev-parse", "HEAD").strip
+    patch = File.join(@directory, "migration.patch")
+    File.write(patch, <<~PATCH)
+      diff --git a/#{migration_path} b/#{migration_path}
+      --- a/#{migration_path}
+      +++ b/#{migration_path}
+      @@ -1,2 +1,2 @@
+      -class OriginalMigration
+      +class PatchedMigration
+       end
+    PATCH
+
+    _stdout, stderr, status = build(
+      "CORE_COMMIT" => core_commit, "CORE_DOCKERFILE_PATCH" => patch
+    )
+
+    expect(status.success?).to be(true), stderr
+    expect(JSON.parse(File.read(@docker_log)).fetch("readable_sources")).to be(true)
+    expect(File.read(File.join(@core, migration_path))).to eq("class OriginalMigration\nend\n")
+    expect(Dir.children(@temporary)).to be_empty
   end
 
   it "refuses an unknown source revision before invoking Docker" do
@@ -188,7 +217,8 @@ RSpec.describe "bin/build-image" do
       )
       expect(verification.fetch("stdin")).to include(
         "bundle check", "rails runner", "Aolv::Person", "HitobitoAolv::VERSION",
-        "HitobitoAolv::Wagon.instance.version"
+        "HitobitoAolv::Wagon.instance.version", "File.readable?",
+        "db/migrate/*.rb", "vendor/wagons/*/db/migrate/*.rb"
       )
       expect(git(@wagon, "ls-remote", "origin", "refs/tags/#{@release_tag}")).to be_empty
       expect(docker_commands.none? { |command|

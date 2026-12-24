@@ -52,7 +52,7 @@ The command:
 4. Runs an isolated container with networking disabled, no host mounts and a dummy
    secret. It checks Bundler dependencies, production Rails boot using NullDB,
    native PostgreSQL/ICU libraries, the reported AOLV version, the AOLV person
-   extension and compiled CSS/JS.
+   extension, readable core/wagon migration files and compiled CSS/JS.
 5. Creates an annotated wagon Git tag
    `aolv-core-<core-version>-<12-character-wagon-commit>`, pointing to the actual
    AOLV source commit, including any version bump. Its annotation records both
@@ -129,6 +129,8 @@ This does not guarantee bit-for-bit reproducible builds.
 `CORE_DOCKERFILE_PATCH` can point to a readable patch. Relative paths are resolved
 against the current working directory. The patch is applied only to the temporary
 core export; an incompatible patch aborts the build.
+Exported and patched files retain permissions readable by the image's non-root
+runtime user. The temporary build-context directory remains private.
 
 ### Core 2.11.21 saved-filter migration
 

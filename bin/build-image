@@ -57,14 +57,13 @@ printf 'Build context: %s\n' "$build_context" >&2
   mkdir -p "$build_context/hitobito" "$build_context/hitobito_aolv"
   git -C "$core_root" archive "$core_commit" | tar -x -C "$build_context/hitobito"
   git -C "$repo_root" archive "$aolv_commit" | tar -x -C "$build_context/hitobito_aolv"
+  if [[ -n "$dockerfile_patch" ]]; then
+    GIT_CEILING_DIRECTORIES="$build_context" \
+      git -C "$build_context/hitobito" apply --check -- "$dockerfile_patch"
+    GIT_CEILING_DIRECTORIES="$build_context" \
+      git -C "$build_context/hitobito" apply -- "$dockerfile_patch"
+  fi
 )
-
-if [[ -n "$dockerfile_patch" ]]; then
-  GIT_CEILING_DIRECTORIES="$build_context" \
-    git -C "$build_context/hitobito" apply --check -- "$dockerfile_patch"
-  GIT_CEILING_DIRECTORIES="$build_context" \
-    git -C "$build_context/hitobito" apply -- "$dockerfile_patch"
-fi
 
 printf 'Core: %s\nAOLV: %s\nImage tag: %s\n' "$core_commit" "$aolv_commit" "$image_tag" >&2
 docker build --platform linux/amd64 \
