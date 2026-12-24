@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
+
+set -Eeuo pipefail
+
+if [[ $# -eq 1 && "$1" == "--help" ]]; then
+  cat <<'HELP'
+Usage: bash bin/release-image <core-version> [--publish]
+
+Fetches the specified core tag and commits a matching AOLV version when needed.
+Builds committed sources, checks the image and creates an annotated local tag.
+--publish also pushes the image and tag.
+Optional: AOLV_COMMIT (default: HEAD), IMAGE_REPOSITORY (default:
+gante/hitobito-aolv), CORE_DOCKERFILE_PATCH.
+Does not deploy, migrate databases or use production configuration.
+See developer/docker-image.md.
+HELP
+  exit 0
+fi
+
+if [[ $# -lt 1 || $# -gt 2 || ! "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  printf 'Error: use bin/release-image <core-version> [--publish]\n' >&2
+  exit 2
+fi
+publish=false
+if [[ $# -eq 2 ]]; then
+  if [[ "$2" != "--publish" ]]; then
+    printf 'Error: unexpected argument; use --help for usage\n' >&2
+    exit 2
+  fi
+  publish=true
+fi
+
+for tool in git tar docker sed; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    printf 'Error: %s is required to release an image\n' "$tool" >&2
+    exit 1
+  }
+done
+
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+core_root="$repo_root/../hitobito"
+core_version="$1"
+image_repository="${IMAGE_REPOSITORY:-gante/hitobito-aolv}"
+if [[ ! "$image_repository" =~ ^[a-z0-9][a-z0-9._:/-]*$ || "$image_repository" == *@* ]]; then
+  printf 'Error: IMAGE_REPOSITORY must be a Docker repository without a tag or digest\n' >&2
+  exit 2
+fi
+repository_path="${image_repository##*/}"
+if [[ "$repository_path" == *:* ]]; then
+  printf 'Error: IMAGE_REPOSITORY must not include an image tag\n' >&2
+  exit 2
+fi
+
+tracked_changes=$(git -C "$repo_root" status --porcelain --untracked-files=no)
+if [[ -n "$tracked_changes" ]]; then
+  printf 'Error: Commit tracked wagon changes before releasing; only committed sources are built\n' >&2
+  exit 1
+fi
+patch_path="${CORE_DOCKERFILE_PATCH:-}"
+patch_blob=none
+if [[ -n "$patch_path" ]]; then
+  if [[ ! -f "$patch_path" || ! -r "$patch_path" ]]; then
+    printf 'Error: Dockerfile patch is missing or unreadable: %s\n' "$patch_path" >&2
+    exit 1
+  fi
+  if [[ "$patch_path" != /* ]]; then
+    patch_path="$PWD/$patch_path"
+  fi
+  patch_blob=$(git -C "$repo_root" hash-object -- "$patch_path")
+fi
+
+git -C "$core_root" fetch --no-tags origin "refs/tags/$core_version:refs/tags/$core_version" >&2
+core_commit=$(git -C "$core_root" rev-parse --verify "refs/tags/$core_version^{commit}")
+
+aolv_commit=$(git -C "$repo_root" rev-parse --verify --end-of-options "${AOLV_COMMIT:-HEAD}^{commit}")
+version_path=lib/hitobito_aolv/version.rb
+aolv_version=$(git -C "$repo_root" show "$aolv_commit:$version_path" |
+  sed -n "s/^[[:space:]]*VERSION[[:space:]]*=[[:space:]]*\(['\"]\)\([^'\"]\{1,\}\)\1[[:space:]]*$/\2/p")
+if [[ -z "$aolv_version" || "$aolv_version" == *$'\n'* ]]; then
+  printf 'Error: expected a single literal AOLV VERSION in %s\n' "$version_path" >&2
+  exit 1
+fi
+if [[ "$aolv_version" != "$core_version" ]]; then
+  if [[ -n "${AOLV_COMMIT:-}" ]]; then
+    printf 'Error: explicit AOLV_COMMIT has version %s, expected %s; prepare a matching commit first\n' \
+      "$aolv_version" "$core_version" >&2
+    exit 1
+  fi
+  if ! git -C "$repo_root" symbolic-ref --quiet HEAD >/dev/null; then
+    printf 'Error: a version bump requires a checked-out branch, not detached HEAD\n' >&2
+    exit 1
+  fi
+  git -C "$repo_root" var GIT_AUTHOR_IDENT >/dev/null
+  git -C "$repo_root" var GIT_COMMITTER_IDENT >/dev/null
+  (
+    version_temporary=$(mktemp "${TMPDIR:-/tmp}/hitobito-aolv-version.XXXXXXXX")
+    trap 'rm -f -- "$version_temporary"' EXIT
+    git -C "$repo_root" show "$aolv_commit:$version_path" |
+      sed "s/^\([[:space:]]*VERSION[[:space:]]*=[[:space:]]*\)\(['\"]\)[^'\"]\{1,\}\2[[:space:]]*$/\1\"$core_version\"/" \
+      > "$version_temporary"
+    cat "$version_temporary" > "$repo_root/$version_path"
+  )
+  git -C "$repo_root" commit --only -m "🤖 Release AOLV $core_version" \
+    -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>' \
+    -- "$version_path" >&2
+  aolv_commit=$(git -C "$repo_root" rev-parse --verify HEAD)
+fi
+release_tag="aolv-core-${core_version}-${aolv_commit:0:12}"
+image_tag="${image_repository}:${core_version}-${aolv_commit:0:12}"
+
+release_field() {
+  printf '%s\n' "$release_notes" | sed -n "s/^$1: //p"
+}
+
+reuse=false
+if git -C "$repo_root" show-ref --verify --quiet "refs/tags/$release_tag"; then
+  if [[ $(git -C "$repo_root" cat-file -t "refs/tags/$release_tag") != tag ]]; then
+    printf 'Error: %s is not an annotated release tag; refusing to overwrite it\n' "$release_tag" >&2
+    exit 1
+  fi
+  release_notes=$(git -C "$repo_root" for-each-ref --format='%(contents)' "refs/tags/$release_tag")
+  tagged_commit=$(git -C "$repo_root" rev-parse "refs/tags/$release_tag^{commit}")
+  if [[ "$tagged_commit" != "$aolv_commit" ||
+        $(release_field Core-Commit) != "$core_commit" ||
+        $(release_field Wagon-Commit) != "$aolv_commit" ||
+        $(release_field Dockerfile-Patch) != "$patch_blob" ||
+        $(release_field Image-Tag) != "$image_tag" ]]; then
+    printf 'Error: existing tag %s has different release inputs; refusing to overwrite it\n' "$release_tag" >&2
+    exit 1
+  fi
+  image_id=$(release_field Image-ID)
+  reuse=true
+fi
+
+if "$publish"; then
+  remote_tag=$(git -C "$repo_root" ls-remote --refs origin "refs/tags/$release_tag")
+  if [[ -n "$remote_tag" ]]; then
+    if ! "$reuse"; then
+      printf 'Error: remote release tag %s already exists; fetch it before retrying\n' "$release_tag" >&2
+      exit 1
+    fi
+    local_tag=$(git -C "$repo_root" rev-parse "refs/tags/$release_tag")
+    if [[ "$remote_tag" != "$local_tag"$'\t'"refs/tags/$release_tag" ]]; then
+      printf 'Error: remote release tag %s differs; refusing to overwrite it\n' "$release_tag" >&2
+      exit 1
+    fi
+  fi
+fi
+
+if ! "$reuse"; then
+  image_id=$(CORE_COMMIT="$core_commit" AOLV_COMMIT="$aolv_commit" IMAGE_TAG="$image_tag" \
+    CORE_DOCKERFILE_PATCH="$patch_path" bash "$repo_root/bin/build-image")
+fi
+if [[ ! "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+  printf 'Error: release tag contains an invalid image ID\n' >&2
+  exit 1
+fi
+
+metadata=$(docker image inspect --format \
+  '{{.Os}}/{{.Architecture}}|{{index .Config.Labels "org.hitobito.aolv.core-commit"}}|{{index .Config.Labels "org.hitobito.aolv.wagon-commit"}}' \
+  "$image_id")
+if [[ "$metadata" != "linux/amd64|$core_commit|$aolv_commit" ]]; then
+  printf 'Error: image metadata does not match the selected sources and platform\n' >&2
+  exit 1
+fi
+
+printf 'Verifying %s (%s)\n' "$image_tag" "$image_id" >&2
+docker run --rm --interactive --network none --platform linux/amd64 \
+  --env RAILS_ENV=production --env RACK_ENV=production \
+  --env "AOLV_RELEASE_VERSION=$core_version" \
+  --env RAILS_DB_ADAPTER=nulldb --env RAILS_HOST_NAME=release-check.invalid \
+  --env SECRET_KEY_BASE=0000000000000000000000000000000000000000000000000000000000000000 \
+  --env RAILS_MAIL_DELIVERY_METHOD=test --entrypoint /bin/bash "$image_id" -se >&2 <<'VERIFY'
+set -eu
+bundle check
+bundle exec rails runner - <<'RUBY'
+require "pg"
+require "charlock_holmes"
+raise "ICU detection failed" unless CharlockHolmes::EncodingDetector.detect("release check")
+raise "AOLV wagon not loaded" unless defined?(HitobitoAolv::Wagon)
+version = ENV.fetch("AOLV_RELEASE_VERSION")
+raise "AOLV version mismatch" unless HitobitoAolv::VERSION == version
+raise "AOLV gem version mismatch" unless HitobitoAolv::Wagon.instance.version.to_s == version
+raise "AOLV person extension not loaded" unless Person.ancestors.include?(Aolv::Person)
+Dir.glob(["db/migrate/*.rb", "vendor/wagons/*/db/migrate/*.rb"]).each do |path|
+  raise "Unreadable migration file: #{path}" unless File.readable?(path)
+end
+raise "CSS assets missing" unless Dir.glob("public/assets/**/*.css").any?
+raise "JavaScript assets missing" unless Dir.glob("public/assets/**/*.js").any?
+RUBY
+VERIFY
+
+if ! "$reuse"; then
+  release_notes=$(printf 'Core-Commit: %s\nWagon-Commit: %s\nWagon-Version: %s\nDockerfile-Patch: %s\nImage-Tag: %s\nImage-ID: %s' \
+    "$core_commit" "$aolv_commit" "$core_version" "$patch_blob" "$image_tag" "$image_id")
+  git -C "$repo_root" tag -a "$release_tag" "$aolv_commit" \
+    -m "AOLV image for Hitobito $core_version" -m "$release_notes"
+fi
+printf 'Verified release tag: %s\n' "$release_tag" >&2
+
+if "$publish"; then
+  docker image tag "$image_id" "$image_tag" >&2
+  if push_output=$(docker push "$image_tag"); then
+    printf '%s\n' "$push_output" >&2
+  else
+    push_status=$?
+    printf '%s\n' "$push_output" >&2
+    exit "$push_status"
+  fi
+  digest=$(printf '%s\n' "$push_output" |
+    sed -nE 's/^.*digest: (sha256:[0-9a-f]{64}) size: [0-9]+[[:space:]]*$/\1/p')
+  if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    printf 'Error: Docker push did not report a valid registry digest; Git tag was not pushed\n' >&2
+    exit 1
+  fi
+  git -C "$repo_root" push origin "refs/tags/$release_tag:refs/tags/$release_tag" >&2
+  printf '%s@%s\n' "$image_repository" "$digest"
+else
+  printf '%s\n' "$image_tag"
+fi
