@@ -1,0 +1,9 @@
+diff --git a/db/migrate/20251118111642_rename_people_filter_role_kind_created.rb b/db/migrate/20251118111642_rename_people_filter_role_kind_created.rb
+--- a/db/migrate/20251118111642_rename_people_filter_role_kind_created.rb
++++ b/db/migrate/20251118111642_rename_people_filter_role_kind_created.rb
+@@ -10,4 +10,4 @@
+-      people_filter.save
++      people_filter.save!(validate: false)
+     end
+   end
+ end

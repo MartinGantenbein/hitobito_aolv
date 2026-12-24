@@ -30,13 +30,15 @@ local preparation is not a read-only operation.
 From the wagon directory, build, smoke-test and publish with one command:
 
 ```bash
-bash bin/release-image 2.11.21 --publish
+CORE_DOCKERFILE_PATCH=docker/core-2.11.21-migrations.patch \
+  bash bin/release-image 2.11.21 --publish
 ```
 
 Omit `--publish` to prepare and check the release locally without publishing it:
 
 ```bash
-bash bin/release-image 2.11.21
+CORE_DOCKERFILE_PATCH=docker/core-2.11.21-migrations.patch \
+  bash bin/release-image 2.11.21
 ```
 
 The command:
@@ -96,6 +98,7 @@ From the wagon directory:
 ```bash
 CORE_COMMIT=2.11.21 \
 AOLV_COMMIT=f328ed1f2add1282a6b62ce2695bdf1e95907725 \
+CORE_DOCKERFILE_PATCH=docker/core-2.11.21-migrations.patch \
 IMAGE_TAG=gante/hitobito-aolv:2.11.21-f328ed1 \
   bash bin/build-image
 ```
@@ -127,6 +130,27 @@ This does not guarantee bit-for-bit reproducible builds.
 against the current working directory. The patch is applied only to the temporary
 core export; an incompatible patch aborts the build.
 
+### Core 2.11.21 saved-filter migration
+
+Use [`docker/core-2.11.21-migrations.patch`](../docker/core-2.11.21-migrations.patch)
+when upgrading to core 2.11.21. Its role-filter migration saves historical records
+without running current model validations, which require the `visible` column
+introduced by a later migration. Database write failures raise an exception.
+Normal application validations are unchanged.
+
+Set `CORE_DOCKERFILE_PATCH` for both release preparation and publishing retries.
+The release tag records the patch fingerprint; a different patch requires a new
+source commit and candidate. The builder applies the patch to the exported source
+only, not the core checkout.
+
+If upgrading stops at this migration, keep web and worker stopped. Build and
+publish a patched candidate, update both service image digests, and rerun
+`db:migrate wagon:migrate` using the replacement image. Do not mark the failed
+migration applied, delete saved filters, or restart the old application against
+the partially upgraded database.
+
+### Core 2.4.16 runtime
+
 The Trixie/ICU compatibility patch for core 2.4.16 is maintained in
 [`docker/core-2.4.16.patch`](../docker/core-2.4.16.patch):
 
@@ -155,8 +179,11 @@ digest. Retain the previous production digest for rollback.
 
 ```bash
 bundle exec rspec spec/bin/build_image_spec.rb
+bundle exec rspec spec/migrations/rename_people_filter_role_kind_created_spec.rb
 ```
 
 The standalone builder and release specs use temporary Git repositories, local
 bare remotes and a Docker stub. They start neither Rails nor Docker and require
 no database or external registry access.
+The migration regression uses the wagon test database and checks saved filters
+against the historical schema without `visible`.
