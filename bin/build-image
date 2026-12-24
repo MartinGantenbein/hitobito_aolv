@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
+
+set -Eeuo pipefail
+
+if [[ $# -eq 1 && "$1" == "--help" ]]; then
+  cat <<'HELP'
+Usage: CORE_COMMIT=<commit-or-tag> AOLV_COMMIT=<commit-or-tag> bash bin/build-image
+
+Optional: IMAGE_TAG (default: hitobito-aolv:build), CORE_DOCKERFILE_PATCH
+Builds linux/amd64 locally; does not push, deploy or run database migrations.
+See developer/docker-image.md for build and publishing instructions.
+HELP
+  exit 0
+fi
+if [[ $# -ne 0 ]]; then
+  printf 'Error: unexpected arguments; use --help for usage\n' >&2
+  exit 2
+fi
+
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+core_root="$repo_root/../hitobito"
+
+: "${CORE_COMMIT:?Set CORE_COMMIT to the core commit or tag to build}"
+: "${AOLV_COMMIT:?Set AOLV_COMMIT to the wagon commit or tag to build}"
+image_tag="${IMAGE_TAG:-hitobito-aolv:build}"
+
+for tool in git tar docker; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    printf 'Error: %s is required to build the image\n' "$tool" >&2
+    exit 1
+  }
+done
+
+core_commit=$(git -C "$core_root" rev-parse --verify --end-of-options "${CORE_COMMIT}^{commit}")
+aolv_commit=$(git -C "$repo_root" rev-parse --verify --end-of-options "${AOLV_COMMIT}^{commit}")
+
+dockerfile_patch="${CORE_DOCKERFILE_PATCH:-}"
+if [[ -n "$dockerfile_patch" ]]; then
+  if [[ ! -f "$dockerfile_patch" || ! -r "$dockerfile_patch" ]]; then
+    printf 'Error: Dockerfile patch is missing or unreadable: %s\n' "$dockerfile_patch" >&2
+    exit 1
+  fi
+  if [[ "$dockerfile_patch" != /* ]]; then
+    dockerfile_patch="$PWD/$dockerfile_patch"
+  fi
+fi
+
+umask 077
+build_context=$(mktemp -d "${TMPDIR:-/tmp}/hitobito-aolv-build.XXXXXXXX")
+trap 'rm -rf -- "$build_context"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+printf 'Build context: %s\n' "$build_context" >&2
+(
+  umask 022
+  mkdir -p "$build_context/hitobito" "$build_context/hitobito_aolv"
+  git -C "$core_root" archive "$core_commit" | tar -x -C "$build_context/hitobito"
+  git -C "$repo_root" archive "$aolv_commit" | tar -x -C "$build_context/hitobito_aolv"
+  if [[ -n "$dockerfile_patch" ]]; then
+    GIT_CEILING_DIRECTORIES="$build_context" \
+      git -C "$build_context/hitobito" apply --check -- "$dockerfile_patch"
+    GIT_CEILING_DIRECTORIES="$build_context" \
+      git -C "$build_context/hitobito" apply -- "$dockerfile_patch"
+  fi
+)
+
+printf 'Core: %s\nAOLV: %s\nImage tag: %s\n' "$core_commit" "$aolv_commit" "$image_tag" >&2
+docker build --platform linux/amd64 \
+  --iidfile "$build_context/image-id" \
+  -f "$build_context/hitobito/Dockerfile" \
+  --label "org.hitobito.aolv.core-commit=$core_commit" \
+  --label "org.hitobito.aolv.wagon-commit=$aolv_commit" \
+  --build-arg 'PRE_BUILD_SCRIPT=set -e; shopt -s dotglob nullglob; mv hitobito/* .; rmdir hitobito; mkdir -p vendor/wagons; mv hitobito_aolv vendor/wagons/; cp Wagonfile.production Wagonfile; bundle lock' \
+  -t "$image_tag" "$build_context" >&2
+
+image_id=$(cat "$build_context/image-id")
+if [[ ! "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+  printf 'Error: Docker returned an invalid image ID: %s\n' "$image_id" >&2
+  exit 1
+fi
+
+printf '%s\n' "$image_id"
