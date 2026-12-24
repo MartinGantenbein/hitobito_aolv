@@ -1,4 +1,4 @@
-# encoding: utf-8
+# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
 
 module Aolv::Group
   extend ActiveSupport::Concern
@@ -10,5 +10,4 @@ module Aolv::Group
 
     root_types Group::Root
   end
-
 end

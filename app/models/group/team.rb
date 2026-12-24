@@ -1,7 +1,6 @@
-# encoding: utf-8
+# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
 
 class Group::Team < ::Group
-
   self.layer = true
 
   self.event_types = [::Event]
