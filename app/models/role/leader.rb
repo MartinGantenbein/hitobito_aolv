@@ -1,5 +1,5 @@
 # Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
 
 class Role::Leader < ::Role
-  self.permissions = [:layer_and_below_read]
+  self.permissions = []
 end
