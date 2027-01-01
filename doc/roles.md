@@ -11,11 +11,12 @@ Vereinen, einigen Teams und Gruppierungen. Das Beispiel ist so gewählt, dass
 für jede Rolle nachvollziehbar ist, welche Daten geschrieben und/oder gelesen
 werden können.
 
-[![Gruppen und Rollen](groups_roles.png)](https://adressen.aolv.ch/assets/groups_roles.svg)
+[![Gruppen und Rollen](groups_roles.png)](https://adressen.aolv.ch/groups_roles.svg)
 
 Ein Klick auf die obige Grafik öffnet die interaktive Variante. Hier kannst du
 mit der Maus prüfen, welche Personen welche anderen Personen ändern oder sehen
-können.
+können. Die Rolle Kassier:in ist nicht dargestellt, da sie keine zusätzlichen
+Rechte zum Anzeigen oder Bearbeiten von Personen erteilt.
 
 ## verfügbare Rollen
 Alle Benutzenden haben Vollzugriff auf ihre eigenen Daten. Dies wird unten nicht

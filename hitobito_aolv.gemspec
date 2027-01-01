@@ -1,4 +1,4 @@
-# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
+# Copyright (c) 2026-2027, Aargauer OL-Verband. AGPL-3.0-or-later.
 
 $LOAD_PATH.push File.expand_path("../lib", __FILE__)
 
@@ -15,5 +15,5 @@ Gem::Specification.new do |s|
   s.summary = "AOLV specific organization structure"
   s.description = "AOLV specific organization structure"
 
-  s.files = Dir["{app,config,db,lib}/**/*"] + ["Rakefile"]
+  s.files = Dir["{app,config,db,lib}/**/*"] + ["Rakefile", "doc/groups_roles.svg"]
 end

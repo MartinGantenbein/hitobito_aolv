@@ -1,11 +1,9 @@
-# encoding: utf-8
-
 Rails.application.routes.draw do
-
   extend LanguageRouteScope
 
-  language_scope do
-    get 'datenschutz', to: 'pages#datenschutz'
-  end
+  get "groups_roles.svg", to: "pages#groups_roles", format: false
 
+  language_scope do
+    get "datenschutz", to: "pages#datenschutz"
+  end
 end
