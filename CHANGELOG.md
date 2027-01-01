@@ -1,6 +1,8 @@
 # Hitobito AOLV Changelog
 
 ## Version 2.11
+ * AOLV: [Elternzugang](https://hitobito.readthedocs.io/de/latest/roles.html#elternzugang)
+   ist verfügbar und kann von Administrator:innen im eigenen Berechtigungsbereich verwaltet werden.
  * AOLV: Für Administrator:innen, Leitende und Kassier:innen ist Zwei-Faktor-Authentifizierung
    bei der normalen Passwortanmeldung erforderlich.
  * AOLV: Mitglieder und externe Mitglieder benötigen Zwei-Faktor-Authentifizierung für
