@@ -1,6 +1,6 @@
 # TODO
 
-- [ ] Upgrade core to 2.11.22.
+- [x] Upgrade core to 2.11.22.
 - [ ] Enable managed-person access, including its API.
 - [x] Investigate whether a `household_read` permission could safely be granted to members without 2FA.
 - [ ] Analyse whether the Leader role is in use and decide whether it can be removed.

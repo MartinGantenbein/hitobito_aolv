@@ -99,5 +99,5 @@ zu steuern, auf welcher Seite sie nach dem Login landen.
 
 ## Entwicklung
 GitHub Actions führt die Wagon-Specs bei Pushes und Pull Requests gegen
-Hitobito 2.11.21 aus. Die Konfiguration steht in
+Hitobito 2.11.22 aus. Die Konfiguration steht in
 [.github/workflows/specs.yml](.github/workflows/specs.yml).
