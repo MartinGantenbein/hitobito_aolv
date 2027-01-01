@@ -16,3 +16,11 @@ application:
 
 mailchimp:
   enabled: false
+
+people:
+  people_managers:
+    enabled: true
+    self_service_managed_creation:
+      enabled: false
+    api:
+      enabled: true

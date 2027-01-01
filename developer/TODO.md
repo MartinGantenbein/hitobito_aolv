@@ -1,7 +1,7 @@
 # TODO
 
 - [x] Upgrade core to 2.11.22.
-- [ ] Enable managed-person access, including its API.
+- [x] Enable managed-person access, including its API, without self-service creation.
 - [x] Investigate whether a `household_read` permission could safely be granted to members without 2FA.
 - [ ] Analyse whether the Leader role is in use and decide whether it can be removed.
 - [ ] Discuss event-entry link scope and authentication with core maintainers.
