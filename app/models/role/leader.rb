@@ -2,4 +2,5 @@
 
 class Role::Leader < ::Role
   self.permissions = [:layer_and_below_read]
+  self.two_factor_authentication_enforced = true
 end

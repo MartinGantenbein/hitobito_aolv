@@ -10,7 +10,12 @@ sie zugeordnet sind. Der Umfang des Zugriffs ist abhängig von der Rolle:
 darunterliegende Teams
 * *Leitende:* Lesezugriff auf die eigene Gruppe sowie darunterliegende
 Teams
-* *Mitglied:* Lesezugriff auf die eigene Gruppe
+* *Kassier:in:* Rechnungen erstellen und verwalten
+* *Mitglied und externes Mitglied:* Lesezugriff auf die eigene Gruppe bei aktivierter
+Zwei-Faktor-Authentifizierung; die eigenen Daten bleiben auch ohne sie zugänglich.
+
+Administrator:innen, Leitende und Kassier:innen müssen die Zwei-Faktor-Authentifizierung
+bei der normalen Anmeldung einrichten.
 
 ### Ebene Verband
 Für die Gruppenart Verband existiert ausschliesslich die Rolle _Leitende_, es

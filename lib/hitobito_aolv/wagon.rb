@@ -21,6 +21,9 @@ module HitobitoAolv
       Group.include Aolv::Group
       Person.prepend Aolv::Person
 
+      # decorators
+      RoleDecorator.prepend Aolv::RoleDecorator
+
       # domain
       Export::Tabular::People::PeopleAddress.prepend Aolv::Export::Tabular::People::PeopleAddress
 
