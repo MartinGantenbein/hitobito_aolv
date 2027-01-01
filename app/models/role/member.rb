@@ -1,7 +1,7 @@
-# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
+# Copyright (c) 2026-2027, Aargauer OL-Verband. AGPL-3.0-or-later.
 
 class Role::Member < ::Role
-  self.permissions = [:group_read]
+  self.permissions = [:group_read, :household_read]
 
   def permissions
     grants = super

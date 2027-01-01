@@ -45,11 +45,13 @@ Es sind die folgenden Rollen definiert:
 * *Leitende:* Lesezugriff auf die eigene Gruppe und alle darunter liegenden Gruppen.
 * *Lokale:r Administrator:in:* Vollzugriff auf die eigene Gruppe mit ihren Gruppierungen.
 * *Kassier:in:* Rechnungen erstellen und verwalten.
-* *Mitglied und externes Mitglied:* Lesezugriff auf die eigene Gruppe bei aktivierter
-Zwei-Faktor-Authentifizierung; die eigenen Daten bleiben auch ohne sie zugänglich.
+* *Mitglied und externes Mitglied:* Lesezugriff auf die eigene Gruppe mit
+Zwei-Faktor-Authentifizierung. Personen im eigenen Haushalt sind auch ohne
+Zwei-Faktor-Authentifizierung lesbar.
 
-Externe Mitglieder sind nur für Mitglieder der eigenen Gruppe sowie für
-Administrator:innen und Leitende des direkt darüber liegenden Vereins oder Teams sichtbar.
+Externe Mitglieder sind für Mitglieder der eigenen Gruppe, Mitglieder und externe
+Mitglieder im selben Haushalt sowie für Administrator:innen und Leitende des direkt
+darüber liegenden Vereins oder Teams sichtbar.
 
 Administrator:innen, Leitende und Kassier:innen müssen die Zwei-Faktor-Authentifizierung
 bei der normalen Anmeldung einrichten.
@@ -61,8 +63,7 @@ Auf technischer Ebene (Datenübertragung via Internet) wird der Datenschutz
 gewährleistet, indem AOLV-Hitobito ausschliesslich über verschlüsselte
 Kommunikation erreichbar ist (HTTPS-Verbindung).
 
-Das Rollenkonzept stellt darüber hinaus sicher, dass Personen mit Login nur Daten
-derjenigen Gruppen sehen bzw. bearbeiten können, denen sie zugeordnet sind.
+Das Rollenkonzept regelt, welche Daten Personen mit Login sehen und bearbeiten können.
 
 [=> Detaillierte Beschreibung](doc/security.md)
 

@@ -41,10 +41,27 @@ It is prepended to the core person model.
 
 [`Role::Member`](../app/models/role/member.rb), also inherited by external
 members, declares `group_read` as role-type metadata but grants it to a role
-instance only when its person has 2FA enabled. The current check requires
+instance only when its person has 2FA enabled. The check requires
 TOTP and a registered secret; other 2FA methods are not automatically accepted.
 The grant is scoped to the role's group. 2FA activation is not proof that a
 session or OAuth token completed a second-factor challenge.
+
+Member and external-member roles also grant `household_read`, independently of
+2FA. It permits reading people with the same nonempty household key, including
+the person details and messages available with `group_read`, but does not grant
+full-read, editing or household-management permissions.
+Core synchronizes address changes across the household.
+
+[`Aolv::PersonAbility`](../app/abilities/aolv/person_ability.rb) adds the
+instance abilities, and [`Aolv::PersonReadables`](../app/abilities/aolv/person_readables.rb)
+adds the corresponding SQL scopes for person and detail reads, but not full reads.
+The scope includes people accessible through other permissions and respects
+group and ended-role restrictions.
+The group-specific scope mirrors core's group-read and visibility conditions;
+review those conditions when upgrading core.
+[`Aolv::UserContext`](../app/abilities/aolv/user_context.rb) loads household
+person IDs once per ability context, including for partially selected people.
+Ability contexts are snapshots; construct a new ability after household changes.
 
 The person permission check uses instance grants for member roles and
 class grants for other roles. Group-based authorization also consumes instance
@@ -68,8 +85,9 @@ account is exempt from core's role enforcement.
 [`Aolv::RoleDecorator`](../app/decorators/aolv/role_decorator.rb) is prepended
 to the core role decorator. The per-user `with_roles` claim reports each role
 instance's grants, so member `group_read` follows 2FA activation. Role-type
-metadata is class-based and static. Claims describe role grants rather
-than every effective ability or session-level authentication proof.
+metadata is class-based and static. `household_read` is independent of 2FA.
+Claims describe role grants rather than every effective ability or session-level
+authentication proof.
 
 ## Core upgrade checklist
 
@@ -100,9 +118,11 @@ bundle exec rspec \
   spec/views/people/_fields.html.haml_spec.rb \
   spec/views/roles/_person_fields.html.haml_spec.rb \
   spec/controllers/event/register_controller_spec.rb \
+  spec/abilities/household_read_spec.rb \
   spec/abilities/member_two_factor_permissions_spec.rb \
   spec/abilities/privileged_role_permissions_spec.rb \
   spec/controllers/role_two_factor_sessions_spec.rb \
+  spec/requests/household_read_spec.rb \
   spec/requests/member_two_factor_oauth_spec.rb \
   spec/jobs/member_two_factor_export_spec.rb
 ```

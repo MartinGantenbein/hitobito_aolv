@@ -53,16 +53,18 @@ mehr explizit erwähnt.
 ### Mitglied
 * Berechtigungen
   * Ohne Login: kein Zugriff.
-  * Mit Login und aktivierter Zwei-Faktor-Authentifizierung: Lesezugriff auf Personen
+  * Mit Login: Lesezugriff auf Personen im eigenen Haushalt, auch ohne
+    Zwei-Faktor-Authentifizierung.
+  * Mit Login und Zwei-Faktor-Authentifizierung: Lesezugriff auf Personen
     der eigenen Gruppe.
-  * Mit Login ohne Zwei-Faktor-Authentifizierung: Nur Bearbeitung der eigenen Daten möglich.
 * Verfügbarkeit: in allen Gruppenarten.
 
 ### externes Mitglied
 * Berechtigungen: gleich wie _Mitglied_
 * Verfügbarkeit: in den Gruppenarten "Team" und "Gruppierung"
-* Sichtbarkeit: Nur sichtbar für Mitglieder derselben Gruppe und für Leitende
-  und Administrator:innen des direkt darüber liegenden Vereins oder Teams.
+* Sichtbarkeit: Sichtbar für Mitglieder derselben Gruppe, Mitglieder und externe
+  Mitglieder im selben Haushalt sowie für Leitende und Administrator:innen des
+  direkt darüber liegenden Vereins oder Teams.
   
   Beispiele:
   * vereinsexterne J+S-Coaches, die Mitglieder der Nachwuchsgruppe sein sollten,
