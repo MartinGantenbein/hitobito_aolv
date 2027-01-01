@@ -1,17 +1,9 @@
-# encoding: utf-8
+# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
 
 module Aolv::Export::Tabular::People
   module PeopleAddress
-    extend ActiveSupport::Concern
-    
-    included do
-      alias_method_chain :person_attributes, :title
-    end
-    
-    private
-    
-    def person_attributes_with_title
-      [:title] + person_attributes_without_title
+    def person_attributes
+      [:title] + super
     end
   end
 end

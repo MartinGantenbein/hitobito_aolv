@@ -1,0 +1,83 @@
+name: Specs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  specs:
+    runs-on: ubuntu-24.04
+    env:
+      RAILS_ENV: test
+      RAILS_DB_ADAPTER: postgresql
+      RAILS_DB_HOST: 127.0.0.1
+      RAILS_DB_PORT: 5432
+      RAILS_DB_USERNAME: hitobito
+      RAILS_DB_PASSWORD: hitobito
+      RAILS_TEST_DB_NAME: hitobito_test
+      HEADLESS: "true"
+      NO_COVERAGE: "1"
+      SKIP_YARN_INSTALL: "1"
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: hitobito
+          POSTGRES_PASSWORD: hitobito
+          POSTGRES_DB: hitobito_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hitobito"
+          --health-interval 2s
+          --health-timeout 10s
+          --health-retries 10
+    steps:
+      - name: Check out AOLV
+        uses: actions/checkout@v6
+        with:
+          path: hitobito_aolv
+          persist-credentials: false
+
+      - name: Check out Hitobito 2.11.21
+        uses: actions/checkout@v6
+        with:
+          repository: hitobito/hitobito
+          ref: 7269cbde39f31596683668603d604d0bdeceea7a
+          path: hitobito
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: hitobito
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42
+
+      - name: Install Ruby dependencies
+        working-directory: hitobito_aolv
+        run: |
+          cp ../hitobito/Gemfile.lock Gemfile.lock
+          bundle install --jobs 4 --retry 3
+
+      - name: Install JavaScript dependencies
+        working-directory: hitobito
+        run: yarn install --frozen-lockfile
+
+      - name: Prepare test database and assets
+        working-directory: hitobito_aolv
+        run: bin/rails db:test:prepare
+
+      - name: Run specs
+        working-directory: hitobito_aolv
+        run: bundle exec rspec spec

@@ -1,6 +1,8 @@
-load File.expand_path('../app_root.rb', __FILE__)
+# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
 
-source 'https://rubygems.org'
+load File.expand_path("../app_root.rb", __FILE__)
+
+source "https://rubygems.org"
 
 # Declare your gem's dependencies in hitobito_aolv.gemspec.
 # Bundler will treat runtime dependencies like base dependencies, and
@@ -8,7 +10,7 @@ source 'https://rubygems.org'
 gemspec
 
 # Load application Gemfile for all application dependencies.
-eval File.read(File.expand_path('Gemfile', ENV['APP_ROOT']))
+eval_gemfile File.expand_path("Gemfile", ENV["APP_ROOT"])
 
 group :development, :test do
   # Explicitly define the path for dependencies on other wagons.

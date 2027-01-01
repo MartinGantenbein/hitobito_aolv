@@ -89,3 +89,8 @@ zu steuern, auf welcher Seite sie nach dem Login landen.
 
 ## Hinweise für Administratoren
 [=> Seite für Administratoren](doc/administrator.md)
+
+## Entwicklung
+GitHub Actions führt die Wagon-Specs bei Pushes und Pull Requests gegen
+Hitobito 2.11.21 aus. Die Konfiguration steht in
+[.github/workflows/specs.yml](.github/workflows/specs.yml).
