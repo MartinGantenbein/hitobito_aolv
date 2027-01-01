@@ -1,4 +1,4 @@
-# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
+# Copyright (c) 2026-2027, Aargauer OL-Verband. AGPL-3.0-or-later.
 
 module HitobitoAolv
   class Wagon < Rails::Engine
@@ -16,6 +16,12 @@ module HitobitoAolv
 
     config.to_prepare do
       # extend application classes here
+
+      Role::Permissions << :household_read unless Role::Permissions.include?(:household_read)
+
+      AbilityDsl::UserContext.include Aolv::UserContext
+      PersonAbility.include Aolv::PersonAbility
+      PersonReadables.prepend Aolv::PersonReadables
 
       # models
       Group.include Aolv::Group

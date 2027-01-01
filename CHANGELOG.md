@@ -3,9 +3,9 @@
 ## Version 2.11
  * AOLV: Für Administrator:innen, Leitende und Kassier:innen ist Zwei-Faktor-Authentifizierung
    bei der normalen Passwortanmeldung erforderlich.
- * AOLV: Mitglieder und externe Mitglieder erhalten über ihre Rolle nur mit aktivierter
-   Zwei-Faktor-Authentifizierung Lesezugriff auf ihre Gruppe. Der Zugriff auf die eigenen
-   Personendaten bleibt ohne Zwei-Faktor-Authentifizierung möglich.
+ * AOLV: Mitglieder und externe Mitglieder benötigen Zwei-Faktor-Authentifizierung für
+   den Lesezugriff auf ihre Gruppe. Personen im selben Haushalt können sie auch ohne
+   Zwei-Faktor-Authentifizierung lesen.
 
 ## Version 2.1
  * AOLV: Export nur noch für Benutzer mit Schreib-Berechtigung

@@ -33,11 +33,11 @@ de:
 
       role/member:
         one: Mitglied
-        description: Mitglieder haben Lesezugriff auf ihre Gruppe (Verein / Team / Organisation).
+        description: Mitglieder können Personen im eigenen Haushalt lesen. Mit aktivierter Zwei-Faktor-Authentifizierung können sie auch ihre Gruppe lesen.
 
       role/external_member:
         one: externes Mitglied
-        description: Mitglieder haben Lesezugriff auf ihre Gruppe (Team / Organisation), sind aber für darüber liegende Organisationen nicht zu sehen.
+        description: Externe Mitglieder können Personen im eigenen Haushalt lesen. Mit aktivierter Zwei-Faktor-Authentifizierung können sie auch ihre Gruppe lesen. Sie sind für darüber liegende Organisationen nicht zu sehen.
 
       role/treasurer:
         one: Kassier*in
@@ -53,6 +53,7 @@ de:
               layer_full: Alles Lesen, Exportieren und Schreiben auf dieser Ebene. Erstellen von Anlässen und Abos auf dieser Ebene.
               group_and_below_full: Lesen, Exportieren und Schreiben auf der Gruppe und allen darunter liegenden Gruppen (ohne Ebenen). Inkl. Erstellen von Anlässen und Abos.
               group_full: Lesen, Exportieren und Schreiben auf der Gruppe. Erstellen von Anlässen und Abos auf der Gruppe.
+              household_read: Lesen der Personen im eigenen Haushalt.
 
       ### PERSON
 

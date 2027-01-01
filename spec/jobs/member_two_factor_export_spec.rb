@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Copyright (c) 2026, Aargauer OL-Verband. AGPL-3.0-or-later.
+# Copyright (c) 2026-2027, Aargauer OL-Verband. AGPL-3.0-or-later.
 
 require "spec_helper"
 
@@ -29,5 +29,18 @@ describe Export::PeopleExportJob do
     authenticator.disable!
 
     expect(job.send(:data)).not_to include(other.last_name)
+  end
+
+  it "limits exports without 2FA to household members and existing permissions" do
+    person.update_columns(household_key: "household")
+    other.update_columns(household_key: "household", last_name: "HouseholdExportPerson")
+    outsider = Fabricate(:person, last_name: "UnrelatedExportPerson")
+    Group::Team::Member.create!(group: group, person: outsider)
+    job = described_class.new(:csv, person.id, group.id, {}, {full: true})
+
+    data = job.send(:data)
+    expect(data).to include(other.last_name)
+    expect(data).not_to include(outsider.last_name)
+    expect(job.send(:full?)).to be(false)
   end
 end
