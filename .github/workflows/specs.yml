@@ -43,11 +43,11 @@ jobs:
           path: hitobito_aolv
           persist-credentials: false
 
-      - name: Check out Hitobito 2.11.21
+      - name: Check out Hitobito 2.11.22
         uses: actions/checkout@v6
         with:
           repository: hitobito/hitobito
-          ref: 7269cbde39f31596683668603d604d0bdeceea7a
+          ref: ae7a100b9f7e0f8ad7ebc33b55fa73612bf3ddc2
           path: hitobito
           persist-credentials: false
 
