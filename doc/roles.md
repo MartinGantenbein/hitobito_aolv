@@ -27,29 +27,35 @@ mehr explizit erwähnt.
   Mitglieder der eigenen und darunter liegenden Gruppen sowie auf externe
   Mitglieder der eigenen Gruppe inklusive Gruppierungen. Kann Teams und
   Gruppierungen sowie Mailing-Listen (Abos) erstellen.
+* Anmeldung: Zwei-Faktor-Authentifizierung ist erforderlich.
 * Verfügbarkeit: in den Gruppenarten "Verein" und "Team".
 
 ### Lokale:r Administrator:in
 * Berechtigungen: Vollzugriff auf Personen der eigenen Gruppe inklusive 
   Gruppierungen. Kann Gruppierungen sowie Mailing-Listen (Abos) erstellen.
+* Anmeldung: Zwei-Faktor-Authentifizierung ist erforderlich.
 * Verfügbarkeit: nur in der Gruppe "Verband".
 
 ### Kassier:in
 * Berechtigungen: Rechnung erstellen und bearbeiten. Mit dieser Rolle sind keine
   Zugriffsberechtigungen verknüpft, diese müssen gegebenenfalls zusätzlich mit
   weiteren Rollen erteilt werden.
+* Anmeldung: Zwei-Faktor-Authentifizierung ist erforderlich.
 * Verfügbarkeit: in den Gruppenarten "Verein" und "Team".
 
 ### Leitende
 * Berechtigungen: Lesezugriff auf alle Administrator:innen, Leitende und
   Mitglieder der eigenen und darunter liegenden Gruppen sowie auf externe
   Mitglieder der eigenen Gruppe inklusive Gruppierungen.
+* Anmeldung: Zwei-Faktor-Authentifizierung ist erforderlich.
 * Verfügbarkeit: in allen Gruppenarten ausser "Gruppierung".
 
 ### Mitglied
 * Berechtigungen
   * Ohne Login: kein Zugriff.
-  * Mit Login: Lesezugriff auf Personen der eigenen Gruppe.
+  * Mit Login und aktivierter Zwei-Faktor-Authentifizierung: Lesezugriff auf Personen
+    der eigenen Gruppe.
+  * Mit Login ohne Zwei-Faktor-Authentifizierung: Nur Bearbeitung der eigenen Daten möglich.
 * Verfügbarkeit: in allen Gruppenarten.
 
 ### externes Mitglied
