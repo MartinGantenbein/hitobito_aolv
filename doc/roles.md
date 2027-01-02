@@ -18,6 +18,15 @@ mit der Maus prüfen, welche Personen welche anderen Personen ändern oder sehen
 können. Die Rolle Kassier:in ist nicht dargestellt, da sie keine zusätzlichen
 Rechte zum Anzeigen oder Bearbeiten von Personen erteilt.
 
+Verein B hat ein Mitglied mit Login, aber ohne Zwei-Faktor-Authentifizierung.
+Dieses kann ausser sich selbst auch Personen im eigenen Haushalt sehen. Türkise
+Punkte kennzeichnen zwei Mitglieder in Verein A und ein externes Mitglied in
+Verein B im selben Haushalt; sie können sich gruppenübergreifend gegenseitig
+lesen. Der violette Pfeil zeigt einen eingerichteten Elternzugang: Das Mitglied
+kann das Profil des Kindes bearbeiten und es für Anlässe anmelden. Violette
+Quadrate zeigen dasselbe Kind in Verein B, dessen Nachwuchsgruppe und dem Team
+Vereinsreise.
+
 ## verfügbare Rollen
 Alle Benutzenden haben Vollzugriff auf ihre eigenen Daten. Dies wird unten nicht
 mehr explizit erwähnt.
