@@ -9,9 +9,9 @@
    xmlns="http://www.w3.org/2000/svg"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   width="297mm"
-   height="420mm"
-   viewBox="0 0 297 420"
+   width="306mm"
+   height="280.8mm"
+   viewBox="-1.5 -3 306 280.8"
    version="1.1"
    id="svg4345"
    inkscape:version="0.92.0 r15299"
@@ -49,12 +49,56 @@
       setAll(document.getElementsByClassName("user"), function(user) {
          return "1";
       });
+      document.getElementById("parent-access-link").setAttribute("opacity", "1");
+      updatePersonMarkers();
+   }
+
+   var childRoles = ["aolv_club2_member", "aolv_club2_grp1_member", "aolv_club2_team2_member"];
+   var householdMembers = ["aolv_club1_member", "aolv_club1_team1_member", "aolv_club2_grp1_grp1_ext"];
+
+   function isChild(id) {
+      return childRoles.includes(id);
+   }
+
+   function samePerson(first, second) {
+      return first == second || isChild(first) && isChild(second);
+   }
+
+   function canManage(manager, person) {
+      return manager == "aolv_club2_no2fa" && isChild(person);
+   }
+
+   function sameHousehold(first, second) {
+      return householdMembers.includes(first) && householdMembers.includes(second);
+   }
+
+   function updatePersonMarkers() {
+      [["household-club-member", "aolv_club1_member"],
+       ["household-team-member", "aolv_club1_team1_member"],
+       ["household-external-member", "aolv_club2_grp1_grp1_ext"],
+       ["child-club-member", "aolv_club2_member"],
+       ["child-youth-member", "aolv_club2_grp1_member"],
+       ["child-trip-member", "aolv_club2_team2_member"]].forEach(function(pair) {
+         document.getElementById(pair[0]).setAttribute("opacity",
+            document.getElementById(pair[1]).getAttribute("opacity"));
+      });
    }
    
    function visibleFrom(id, user) {
+      if (samePerson(user, id) || canManage(user, id) || sameHousehold(user, id)) return true;
+      if (user.endsWith("_no2fa")) return false;
+      if (isChild(id)) {
+         return childRoles.some(function(role) { return groupVisibleFrom(role, user); });
+      }
+      return groupVisibleFrom(id, user);
+   }
+
+   function groupVisibleFrom(id, user) {
       var myGroup = user.substring(0, user.lastIndexOf("_"));
       var otherGroup = id.substring(0, id.lastIndexOf("_"));
-      if(otherGroup == myGroup) return true;
+      if (otherGroup == myGroup || isChild(user) &&
+          (otherGroup == "aolv_club2" || otherGroup == "aolv_club2_grp1" ||
+           otherGroup == "aolv_club2_team2")) return true;
       if ((user.indexOf("admin") > -1 || user.endsWith("_leader")) && otherGroup.startsWith(myGroup)) {
          return !id.endsWith("_ext") && !id.endsWith("_exts") && !user.endsWith("_localadmin") || id.indexOf("team", myGroup.length) == -1 && id.indexOf("club", myGroup.length) == -1
       }
@@ -62,10 +106,11 @@
    }
    
    function hideOthers(e) {
+      var selected = e.currentTarget.id;
       setAll(document.getElementsByClassName("user"), function(user) {
          var id = user.id;
-         if(visibleFrom(id, e.target.id)) {
-            if(e.target.id.indexOf("admin") == -1 && e.target.id != id) {
+         if(visibleFrom(id, selected)) {
+            if(selected.indexOf("admin") == -1 && !samePerson(selected, id) && !canManage(selected, id)) {
                return "0.5";
             }
             else {
@@ -76,6 +121,9 @@
             return "0";
          }
       });
+      document.getElementById("parent-access-link").setAttribute("opacity",
+         visibleFrom("aolv_club2_no2fa", selected) && visibleFrom("aolv_club2_member", selected) ? "1" : "0");
+      updatePersonMarkers();
    }
    ]]></script>
   <defs
@@ -274,6 +322,14 @@
       </cc:Work>
     </rdf:RDF>
   </metadata>
+  <rect
+     id="diagram-background"
+     x="-1.5"
+     y="-3"
+     width="306"
+     height="280.8"
+     fill="#ffffff"
+     pointer-events="none" />
   <g
      id="layer1"
      inkscape:groupmode="layer"
@@ -288,7 +344,7 @@
        d="m 65.420209,-98.859206 c -1.4883,0.0176 -2.66352,-1.177054 -2.91695,-2.456774 -0.37396,-1.45358 0.2718,-3.20435 1.7936,-3.87199 1.12392,-0.50416 2.53869,-0.082 3.24762,0.83594 1.28599,1.52141 1.00799,4.06466 -0.81079,5.129474 -0.39204,0.22537 -0.84893,0.36377 -1.31348,0.36335 z m -6.085421,6.60156 c 0.164785,-1.51263 0.236439,-3.05221 0.703188,-4.51857 0.299683,-0.91039 1.311085,-1.31559 2.130113,-1.75914 0.65994,-0.33092 1.03121,0.47817 1.59795,0.64179 1.33219,0.68435 3.06923,0.36871 4.14654,-0.5859 0.61007,-0.37397 1.22878,0.33254 1.7668,0.54914 0.97514,0.45198 1.22116,1.50912 1.37176,2.41365 0.19561,1.08077 0.31253,2.17165 0.45448,3.25903 -4.05694,0 -8.11389,0 -12.170831,0 z"
        style="fill:#7fba42;stroke:none;stroke-width:0.25378129">
       <title
-         id="title4337">AOLV Leiter</title>
+         id="title4337">AOLV Leitende</title>
     </path>
     <path
        id="aolv_localadmin"
@@ -299,7 +355,7 @@
        inkscape:connector-curvature="0"
        d="m 29.41766,-98.901336 c -1.595438,0 -3.01625,-1.333504 -3.01625,-3.376084 0,-1.58486 1.201208,-3.2094 2.960687,-3.2094 1.717146,0 2.973917,1.57163 2.973917,3.28613 0,1.98173 -1.481667,3.299354 -2.918354,3.299354 z m -6.085417,6.64369 c 0.137583,-1.4605 0.322792,-3.45546 0.672042,-4.46352 0.161395,-0.45773 0.396875,-0.78581 0.775229,-1.06098 0.246062,-0.18256 1.119187,-0.6641 1.280583,-0.74348 0.280458,-0.14552 0.568854,-0.22225 0.817563,0 1.481666,1.30969 3.529541,1.27 5.032375,0.005 0.174625,-0.17992 0.449791,-0.13229 0.632354,-0.0608 0.288396,0.11112 1.209146,0.65352 1.383771,0.76464 0.508,0.33338 0.783166,0.77788 0.986895,1.61396 0.259292,1.12977 0.41275,2.56646 0.590021,3.94494 z">
       <title
-         id="title4320">AOLV Administrator</title>
+         id="title4320">AOLV Administrator:in</title>
     </path>
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.23068038"
@@ -466,7 +522,7 @@
        d="m 172.85484,-98.900424 c -1.4883,0.0173 -2.66352,-1.156596 -2.91695,-2.414066 -0.37395,-1.42831 0.2718,-3.14864 1.7936,-3.80467 1.12393,-0.49539 2.53869,-0.0806 3.24762,0.8214 1.28599,1.49497 1.008,3.99399 -0.81078,5.040296 -0.39205,0.22145 -0.84894,0.35744 -1.31349,0.35704 z m -6.08542,6.48676 c 0.16479,-1.48632 0.23644,-2.99914 0.70319,-4.44 0.29968,-0.89456 1.31109,-1.29271 2.13011,-1.72855 0.65995,-0.32518 1.03121,0.46985 1.59795,0.63063 1.33219,0.67245 3.06923,0.36229 4.14654,-0.57571 0.61007,-0.36748 1.22878,0.32675 1.7668,0.53959 0.97514,0.44411 1.22116,1.48287 1.37176,2.37168 0.19561,1.06197 0.31253,2.13389 0.45449,3.20236 -4.05695,0 -8.11389,0 -12.17084,0 z"
        style="fill:#7fba42;stroke:none;stroke-width:0.25156525">
       <title
-         id="title4337-0">NWK Leiter</title>
+         id="title4337-0">NWK Leitende</title>
     </path>
     <path
        id="aolv_teamnwk_admin"
@@ -477,7 +533,7 @@
        inkscape:connector-curvature="0"
        d="m 130.26229,-98.901347 c -1.59544,0 -3.01625,-1.333503 -3.01625,-3.376083 0,-1.58487 1.20121,-3.20941 2.96069,-3.20941 1.71714,0 2.97391,1.57163 2.97391,3.28614 0,1.98173 -1.48166,3.299353 -2.91835,3.299353 z m -6.08542,6.64369 c 0.13759,-1.4605 0.3228,-3.45546 0.67205,-4.46352 0.16139,-0.45773 0.39687,-0.78581 0.77523,-1.06098 0.24606,-0.18256 1.11918,-0.6641 1.28058,-0.74348 0.28046,-0.14552 0.56885,-0.22225 0.81756,0 1.48167,1.30969 3.52954,1.27 5.03238,0.005 0.17462,-0.17992 0.44979,-0.13229 0.63235,-0.0608 0.2884,0.11112 1.20915,0.65352 1.38377,0.76464 0.508,0.33338 0.78317,0.77788 0.9869,1.61396 0.25929,1.12977 0.41275,2.56646 0.59002,3.94494 z">
       <title
-         id="title4320-9">NWK Administrator</title>
+         id="title4320-9">NWK Administrator:in</title>
     </path>
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.23068038"
@@ -525,7 +581,7 @@
          style="font-size:4.93888903px;text-align:center;text-anchor:middle;stroke-width:0.26458332"
          y="-74.42852"
          x="130.09209"
-         sodipodi:role="line">Trainer</tspan></text>
+         sodipodi:role="line">Trainer:innen</tspan></text>
     <g
        transform="translate(0.56298181,1e-5)"
        id="g5926">
@@ -539,7 +595,7 @@
          onmouseout="showAll(evt)"
          id="aolv_teamnwk_grp1_member">
         <title
-           id="title4324-7">NWK Trainer</title>
+           id="title4324-7">NWK-Trainer:in</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -549,7 +605,7 @@
          class="user"
          id="aolv_teamnwk_grp1_members">
         <title
-           id="title4324-7-4">NWK Trainer</title>
+           id="title4324-7-4">NWK Trainer:innen</title>
       </path>
     </g>
     <g
@@ -564,7 +620,7 @@
          class="user"
          id="aolv_teamnwk_grp1_exts">
         <title
-           id="title4326-8">externe NWK Trainer</title>
+           id="title4326-8">externe NWK Trainer:innen</title>
       </path>
       <path
          sodipodi:nodetypes="sssssccccccccccc"
@@ -577,7 +633,7 @@
          class="user"
          id="aolv_teamnwk_grp1_ext">
         <title
-           id="title4326-8-8">externer NWK Trainer</title>
+           id="title4326-8-8">externe:r NWK-Trainer:in</title>
       </path>
     </g>
     <rect
@@ -605,7 +661,7 @@
          y="-74.42852"
          x="172.68463"
          sodipodi:role="line"
-         id="tspan36-0">Athleten</tspan></text>
+         id="tspan36-0">Athlet:innen</tspan></text>
     <g
        transform="translate(1.6703002,1e-5)"
        id="g5938">
@@ -620,7 +676,7 @@
          class="user"
          id="aolv_teamnwk_grp2_member">
         <title
-           id="title4324-9-7">NWK Athlet</title>
+           id="title4324-9-7">NWK Athlet:in</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -633,7 +689,7 @@
          class="user"
          id="aolv_teamnwk_grp2_members">
         <title
-           id="title4324-9-7-2">NWK Athleten</title>
+           id="title4324-9-7-2">NWK Athlet:innen</title>
       </path>
     </g>
     <g
@@ -650,7 +706,7 @@
          class="user"
          id="aolv_teamnwk_grp2_ext">
         <title
-           id="title4326-8-4">externer NWK Athlet</title>
+           id="title4326-8-4">externe:r NWK-Athlet:in</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -662,7 +718,7 @@
          class="user"
          id="aolv_teamnwk_grp2_exts">
         <title
-           id="title4326-8-4-9">externe NWK Athleten</title>
+           id="title4326-8-4-9">externe NWK Athlet:innen</title>
       </path>
     </g>
     <path
@@ -674,7 +730,7 @@
        d="m 245.78742,-87.028449 c -1.48831,0.0179 -2.66352,-1.19752 -2.91696,-2.49949 -0.37394,-1.47886 0.27181,-3.260069 1.7936,-3.939309 1.12394,-0.51293 2.53869,-0.0834 3.24762,0.850456 1.286,1.547883 1.00801,4.135353 -0.81077,5.218683 -0.39206,0.22928 -0.84894,0.37009 -1.31349,0.36966 z m -6.08543,6.71634 c 0.16479,-1.53892 0.23644,-3.10528 0.7032,-4.59713 0.29968,-0.92622 1.31109,-1.33846 2.13011,-1.78973 0.65995,-0.33668 1.0312,0.48648 1.59794,0.65295 1.33219,0.69625 3.06923,0.37512 4.14655,-0.59609 0.61006,-0.38048 1.22877,0.33832 1.7668,0.55869 0.97513,0.45983 1.22115,1.53536 1.37175,2.45562 0.19561,1.09956 0.31254,2.20941 0.4545,3.31569 -4.05696,0 -8.11389,0 -12.17085,0 z"
        style="fill:#7fba42;stroke:none;stroke-width:0.25597817">
       <title
-         id="title4337-0-7">Jugendcup Leiter</title>
+         id="title4337-0-7">Jugendcup Leitende</title>
     </path>
     <path
        id="aolv_teamnwk_teamjc_admin"
@@ -685,7 +741,7 @@
        inkscape:connector-curvature="0"
        d="m 227.15684,-87.028365 c -1.59544,0 -3.01625,-1.3335 -3.01625,-3.37608 0,-1.58486 1.20121,-3.209403 2.96069,-3.209403 1.71714,0 2.97392,1.571633 2.97392,3.286133 0,1.98173 -1.48167,3.29935 -2.91836,3.29935 z m -6.08542,6.64369 c 0.13759,-1.4605 0.3228,-3.45546 0.67205,-4.46352 0.16139,-0.45773 0.39687,-0.78581 0.77523,-1.06098 0.24606,-0.18256 1.11918,-0.6641 1.28058,-0.74348 0.28046,-0.14552 0.56885,-0.22225 0.81756,0 1.48167,1.30969 3.52954,1.27 5.03238,0.005 0.17462,-0.17991 0.4498,-0.13228 0.63236,-0.0608 0.28839,0.11112 1.20914,0.65352 1.38376,0.76464 0.508,0.33338 0.78318,0.77788 0.9869,1.61396 0.25929,1.12977 0.41275,2.56646 0.59003,3.94495 z">
       <title
-         id="title4320-9-1">Jugendcup Administrator</title>
+         id="title4320-9-1">Jugendcup Administrator:in</title>
     </path>
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.14892136"
@@ -942,7 +998,7 @@
        d="m 58.208334,-16.00619 c -1.4883,0.0176 -2.663521,-1.17705 -2.916952,-2.45677 -0.373959,-1.45358 0.271801,-3.20435 1.793603,-3.87199 1.123918,-0.50416 2.538687,-0.082 3.247617,0.83594 1.285992,1.52141 1.007991,4.06466 -0.810789,5.12947 -0.392038,0.22537 -0.848929,0.36377 -1.313479,0.36335 z m -6.085422,6.6015603 c 0.164785,-1.5126303 0.23644,-3.0522103 0.703189,-4.5185703 0.299683,-0.91039 1.311084,-1.31559 2.130112,-1.75914 0.65994,-0.33092 1.031211,0.47817 1.597951,0.64179 1.332191,0.68435 3.069231,0.36871 4.14654,-0.5859 0.610071,-0.37397 1.22878,0.33254 1.7668,0.54914 0.975141,0.45198 1.221161,1.50912 1.371759,2.41365 0.195612,1.08077 0.312531,2.17165 0.45448,3.2590303 -4.056938,0 -8.11389,0 -12.170831,0 z"
        style="fill:#7fba42;stroke:none;stroke-width:0.25378129">
       <title
-         id="title4337-07">Club Leiter</title>
+         id="title4337-07">Club Leitende</title>
     </path>
     <path
        id="aolv_club1_admin"
@@ -953,7 +1009,7 @@
        inkscape:connector-curvature="0"
        d="m 28.746129,-16.006604 c -1.595438,0 -3.01625,-1.3335 -3.01625,-3.37608 0,-1.58486 1.201208,-3.2094 2.960687,-3.2094 1.717146,0 2.973917,1.57163 2.973917,3.28613 0,1.98173 -1.481667,3.29935 -2.918354,3.29935 z m -6.085417,6.6436903 c 0.137583,-1.4605003 0.322792,-3.4554603 0.672042,-4.4635203 0.161395,-0.45773 0.396875,-0.78581 0.775229,-1.06098 0.246062,-0.18256 1.119187,-0.6641 1.280583,-0.74348 0.280458,-0.14552 0.568854,-0.22225 0.817563,0 1.481666,1.30969 3.529541,1.27 5.032375,0.005 0.174625,-0.17992 0.449792,-0.13229 0.632354,-0.0608 0.288396,0.11112 1.209146,0.65352 1.383771,0.76464 0.508,0.33338 0.783167,0.77788 0.986896,1.61396 0.259292,1.12977 0.41275,2.56646 0.590021,3.9449403 z">
       <title
-         id="title4320-0">Club Administrator</title>
+         id="title4320-0">Club Administrator:in</title>
     </path>
     <g
        id="g4773"
@@ -1012,7 +1068,7 @@
        d="m 157.42421,-17.18952 c -1.4883,0.0173 -2.66353,-1.1566 -2.91695,-2.41407 -0.37396,-1.42831 0.27179,-3.14864 1.7936,-3.80467 1.12392,-0.49539 2.53869,-0.0806 3.24762,0.8214 1.28599,1.49497 1.008,3.99399 -0.81078,5.0403 -0.39205,0.22145 -0.84894,0.35744 -1.31349,0.35704 z m -6.08542,6.486754 c 0.16479,-1.486318 0.23644,-2.999139 0.70318,-4.439999 0.29968,-0.89456 1.3111,-1.292705 2.13011,-1.728545 0.65996,-0.32518 1.03122,0.46985 1.59796,0.630625 1.33219,0.67245 3.06923,0.36229 4.14654,-0.575705 0.61007,-0.36748 1.22878,0.32675 1.7668,0.53959 0.97514,0.444105 1.22116,1.482865 1.37176,2.371675 0.19561,1.06197 0.31253,2.13389 0.45448,3.202359 -4.05694,0 -8.11388,0 -12.17083,0 z"
        style="fill:#7fba42;stroke:none;stroke-width:0.25156525">
       <title
-         id="title4337-0-4">Nachwuchs-Leiter</title>
+         id="title4337-0-4">Nachwuchs-Leitende</title>
     </path>
     <path
        id="aolv_club1_team1_admin"
@@ -1023,7 +1079,7 @@
        inkscape:connector-curvature="0"
        d="m 127.44964,-17.190442 c -1.59544,0 -3.01625,-1.33351 -3.01625,-3.37609 0,-1.58487 1.20121,-3.20941 2.96069,-3.20941 1.71714,0 2.9739,1.57163 2.9739,3.28614 0,1.98173 -1.48165,3.29936 -2.91834,3.29936 z m -6.08542,6.643683 c 0.13759,-1.460499 0.3228,-3.455458 0.67205,-4.463518 0.16139,-0.45773 0.39687,-0.78581 0.77523,-1.06098 0.24606,-0.182555 1.11918,-0.664095 1.28058,-0.743475 0.28046,-0.14552 0.56885,-0.22225 0.81756,0 1.48167,1.309685 3.52954,1.269995 5.03238,0.005 0.17462,-0.17992 0.44978,-0.13229 0.63234,-0.0608 0.28841,0.11112 1.20916,0.65352 1.38378,0.76464 0.508,0.333376 0.78316,0.777876 0.9869,1.613956 0.25929,1.12977 0.41275,2.566458 0.59001,3.944939 z">
       <title
-         id="title4320-9-15">Nachwuchs Administrator</title>
+         id="title4320-9-15">Nachwuchs Administrator:in</title>
     </path>
     <g
        id="g5914"
@@ -1069,7 +1125,7 @@
          class="user"
          id="aolv_club1_team1_ext">
         <title
-           id="title4326-8-4-7">extenes Mitglied Nachwuchs</title>
+           id="title4326-8-4-7">externes Mitglied Nachwuchs</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -1110,7 +1166,7 @@
          y="7.9374404"
          x="134.87569"
          sodipodi:role="line"
-         id="tspan333">Leiter</tspan></text>
+         id="tspan333">Leitende</tspan></text>
     <g
        id="g4797"
        transform="translate(16.940632,2.0243776)">
@@ -1125,7 +1181,7 @@
          class="user"
          id="aolv_club1_team1_grp1_member">
         <title
-           id="title4324-7-3">Leiter</title>
+           id="title4324-7-3">Leitende</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -1138,7 +1194,7 @@
          class="user"
          id="aolv_club1_team1_grp1_members">
         <title
-           id="title4324-7-4-6">Leiter</title>
+           id="title4324-7-4-6">Leitende</title>
       </path>
     </g>
     <g
@@ -1155,7 +1211,7 @@
          class="user"
          id="aolv_club1_team1_grp1_exts">
         <title
-           id="title4326-8-13">externe Leiter</title>
+           id="title4326-8-13">externe Leitende</title>
       </path>
       <path
          sodipodi:nodetypes="sssssccccccccccc"
@@ -1168,7 +1224,7 @@
          class="user"
          id="aolv_club1_team1_grp1_ext">
         <title
-           id="title4326-8-8-7">externer Leiter</title>
+           id="title4326-8-8-7">externe Leitungsperson</title>
       </path>
     </g>
     <rect
@@ -1206,7 +1262,7 @@
          class="user"
          id="aolv_club1_team1_grp2_member">
         <title
-           id="title4324-7-3-3">Kursteilnehmer</title>
+           id="title4324-7-3-3">Kursteilnehmende:r</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -1219,7 +1275,7 @@
          class="user"
          id="aolv_club1_team1_grp2_members">
         <title
-           id="title4324-7-4-6-3">Kursteilnehmer</title>
+           id="title4324-7-4-6-3">Kursteilnehmende</title>
       </path>
     </g>
     <g
@@ -1236,7 +1292,7 @@
          class="user"
          id="aolv_club1_team1_grp2_exts">
         <title
-           id="title4326-8-13-2">externe Kursteilnehmer</title>
+           id="title4326-8-13-2">externe Kursteilnehmende</title>
       </path>
       <path
          sodipodi:nodetypes="sssssccccccccccc"
@@ -1249,7 +1305,7 @@
          class="user"
          id="aolv_club1_team1_grp2_ext">
         <title
-           id="title4326-8-8-7-2">externer Kursteilnehmer</title>
+           id="title4326-8-8-7-2">externe:r Kursteilnehmende:r</title>
       </path>
     </g>
     <rect
@@ -1272,7 +1328,7 @@
          y="9.5292406"
          x="210.591"
          sodipodi:role="line"
-         id="tspan333-3-5">Leiter</tspan></text>
+         id="tspan333-3-5">Leitende</tspan></text>
     <g
        id="g4821"
        transform="translate(18.222745,3.9190454)">
@@ -1286,7 +1342,7 @@
          class="user"
          id="aolv_club1_team1_grp2_grp1_member">
         <title
-           id="title4324-7-3-3-3">Kursteilnehmer</title>
+           id="title4324-7-3-3-3">Kursteilnehmende:r</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -1298,7 +1354,7 @@
          class="user"
          id="aolv_club1_team1_grp2_grp1_members">
         <title
-           id="title4324-7-4-6-3-5">Kursteilnehmer</title>
+           id="title4324-7-4-6-3-5">Kursteilnehmende</title>
       </path>
     </g>
     <g
@@ -1310,7 +1366,7 @@
          style="fill:#da4026;stroke:none;stroke-width:0.26458332"
          id="admin">
         <title
-           id="title4320-9-15-5">Administrator</title>
+           id="title4320-9-15-5">Administrator:in</title>
       </path>
       <text
          id="text4915"
@@ -1322,18 +1378,18 @@
            y="56.405556"
            x="254.92603"
            id="tspan4913"
-           sodipodi:role="line">Administrator</tspan></text>
+           sodipodi:role="line">Administrator:in</tspan></text>
     </g>
     <g
        id="g5112"
-       transform="translate(-0.34763367,14.597863)">
+       transform="translate(-0.34763367,10.35815)">
       <path
          style="fill:#7fba42;stroke:none;stroke-width:0.25156525"
          d="m 241.49368,75.866986 c -1.4883,0.0173 -2.66353,-1.1566 -2.91694,-2.41407 -0.37396,-1.42831 0.27179,-3.14864 1.79359,-3.80467 1.12392,-0.49539 2.5387,-0.0806 3.24763,0.8214 1.28598,1.49497 1.008,3.99399 -0.81079,5.0403 -0.39204,0.22145 -0.84893,0.35744 -1.31349,0.35704 z m -6.08542,6.48675 c 0.16479,-1.48632 0.23644,-2.99914 0.70318,-4.44 0.29968,-0.89456 1.3111,-1.2927 2.13011,-1.72854 0.65996,-0.32518 1.03122,0.46985 1.59796,0.63062 1.3322,0.67245 3.06923,0.36229 4.14654,-0.5757 0.61007,-0.36748 1.22878,0.32675 1.7668,0.53959 0.97514,0.4441 1.22116,1.48286 1.37176,2.37167 0.19561,1.06197 0.31253,2.13389 0.45448,3.20236 -4.05694,0 -8.11388,0 -12.17083,0 z"
          inkscape:connector-curvature="0"
          id="leader">
         <title
-           id="title4337-0-4-7">Leiter</title>
+           id="title4337-0-4-7">Leitende</title>
       </path>
       <text
          id="text4919"
@@ -1345,11 +1401,11 @@
            y="77.925003"
            x="254.44647"
            id="tspan4917"
-           sodipodi:role="line">Leiter</tspan></text>
+           sodipodi:role="line">Leitende</tspan></text>
     </g>
     <g
        id="g5106"
-       transform="translate(-0.34763367,10.613092)">
+       transform="translate(-0.34763367,4.25353)">
       <g
          transform="translate(90.60105,118.86969)"
          id="g5914-4">
@@ -1385,11 +1441,13 @@
            y="101.5611"
            x="254.44647"
            id="tspan4921"
-           sodipodi:role="line">Mitglieder</tspan></text>
+           textLength="45.2"
+           lengthAdjust="spacingAndGlyphs"
+           sodipodi:role="line">Mitglieder mit 2FA</tspan></text>
     </g>
     <g
        id="g5096"
-       transform="translate(-0.34762367,5.0380205)">
+       transform="translate(-0.34762367,14.55860)">
       <g
          transform="translate(73.71456,144.03544)"
          id="g5920-0">
@@ -1401,7 +1459,7 @@
            inkscape:label="#ext"
            sodipodi:nodetypes="sssssccccccccccc">
           <title
-             id="title4326-8-4-7-6">extenes Mitglied</title>
+             id="title4326-8-4-7-6">externes Mitglied</title>
         </path>
         <path
            id="exts"
@@ -1426,13 +1484,73 @@
            y="123.78612"
            x="254.70554"
            id="tspan4925"
-           sodipodi:role="line">externe</tspan><tspan
+           textLength="45.2"
+           lengthAdjust="spacingAndGlyphs"
+           sodipodi:role="line">externe Mitglieder</tspan><tspan
            id="tspan5086"
            style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444447px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;stroke-width:0.26458332"
            y="130.4007"
            x="254.70554"
-           sodipodi:role="line">Mitglieder</tspan></text>
+           sodipodi:role="line">mit 2FA</tspan></text>
     </g>
+    <g
+       id="member-without-2fa-legend"
+       transform="translate(159.15,58.103)"
+       fill="#2072b8">
+      <circle cx="82" cy="61.5" r="2.1" />
+      <path d="M 78.5,68.9 C 78.7,66 79,65 80.1,64.4 C 81.1,65.3 82.9,65.3 83.9,64.4 C 85,65 85.3,66 85.5,68.9 Z" />
+      <path d="M 80.5,67 H 83.5" fill="none" stroke="#ffffff" stroke-width="0.8" />
+    </g>
+    <text
+       id="member-without-2fa-label"
+       x="254.1"
+       y="124.1715"
+       style="font-size:5.64444447px;font-family:sans-serif;fill:#000000">
+      <tspan x="254.1" y="124.1715" textLength="45.2" lengthAdjust="spacingAndGlyphs">Mitglied ohne 2FA</tspan>
+    </text>
+    <circle
+       id="household-legend-symbol"
+       cx="241.15" cy="158.253" r="1.5"
+       transform="translate(-221.15,-12)"
+       fill="#00877c" stroke="#ffffff" stroke-width="0.5" />
+    <text
+       id="household-legend-label"
+       x="254.1"
+       y="160.17"
+       transform="translate(-229.1,-12)"
+       style="font-size:5.64444447px;font-family:sans-serif;fill:#000000">
+      <tspan x="254.1" y="160.17">gleicher Haushalt</tspan>
+    </text>
+    <path
+       id="parent-access-legend-symbol"
+       d="M 246,176.253 H 236.3 m 1.7,-1.1 -1.7,1.1 1.7,1.1"
+       transform="translate(-145.15,-30)"
+       fill="none"
+       stroke="#713f9d"
+       stroke-width="0.55"
+       stroke-linecap="round"
+       stroke-linejoin="round" />
+    <text
+       id="parent-access-legend-label"
+       x="254.1"
+       y="178.173"
+       transform="translate(-149.75,-30)"
+       style="font-size:5.64444447px;font-family:sans-serif;fill:#000000">
+      <tspan x="254.1" y="178.173">Elternzugang</tspan>
+    </text>
+    <rect
+       id="child-legend-symbol"
+       x="239.75" y="192.853" width="2.8" height="2.8"
+       transform="translate(-69.15,-48)"
+       fill="#713f9d" stroke="#ffffff" stroke-width="0.4" />
+    <text
+       id="child-legend-label"
+       x="254.1"
+       y="196.17"
+       transform="translate(-77.2,-48)"
+       style="font-size:5.64444447px;font-family:sans-serif;fill:#000000">
+      <tspan x="254.1" y="196.17">selbes Kind</tspan>
+    </text>
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.17874959"
        id="rect3690-2-0-5"
@@ -1469,7 +1587,7 @@
        d="m 251.65401,-12.301336 c -1.59544,0 -3.01625,-1.3335 -3.01625,-3.37608 0,-1.58486 1.20121,-3.20941 2.96069,-3.20941 1.71714,0 2.97392,1.57164 2.97392,3.28614 0,1.98173 -1.48167,3.29935 -2.91836,3.29935 z m -6.08542,6.6436905 c 0.13759,-1.4605 0.3228,-3.4554603 0.67205,-4.4635205 0.16139,-0.45773 0.39687,-0.78581 0.77523,-1.06098 0.24606,-0.18256 1.11918,-0.6641 1.28058,-0.74348 0.28046,-0.14552 0.56885,-0.22225 0.81756,0 1.48167,1.30969 3.52954,1.27 5.03238,0.005 0.17462,-0.17991 0.4498,-0.13228 0.63236,-0.0608 0.28839,0.11112 1.20914,0.65352 1.38376,0.76464 0.508,0.33338 0.78318,0.77788 0.9869,1.6139602 0.25929,1.12977 0.41275,2.5664603 0.59003,3.9449503 z"
        inkscape:label="#club1_team1_team1_admin">
       <title
-         id="title4320-9-1-9">Herbstlager-Administrator</title>
+         id="title4320-9-1-9">Herbstlager-Administrator:in</title>
     </path>
     <g
        id="g5123"
@@ -1485,7 +1603,7 @@
          id="aolv_club1_team1_team1_member"
          inkscape:label="#club1_team1_team1_member">
         <title
-           id="title4324-7-7-9">Herbstlager-Teilnehmer</title>
+           id="title4324-7-7-9">Herbstlager-Teilnehmende:r</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -1497,7 +1615,7 @@
          class="user"
          id="aolv_club1_team1_team1_members">
         <title
-           id="title4324-7-7-2-1">Herbstlager-Teilnehmer</title>
+           id="title4324-7-7-2-1">Herbstlager-Teilnehmende</title>
       </path>
     </g>
     <g
@@ -1513,7 +1631,7 @@
          class="user"
          id="aolv_club1_team1_team1_ext">
         <title
-           id="title4326-8-1-8">externer Herbstlager-Teilnehmer</title>
+           id="title4326-8-1-8">externe:r Herbstlager-Teilnehmende:r</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -1526,7 +1644,7 @@
          class="user"
          id="aolv_club1_team1_team1_exts">
         <title
-           id="title4326-8-1-9-6">externe Herbstlager-Teilnehmer</title>
+           id="title4326-8-1-9-6">externe Herbstlager-Teilnehmende</title>
       </path>
     </g>
     <rect
@@ -1554,7 +1672,7 @@
          y="9.2836876"
          x="269.1235"
          sodipodi:role="line"
-         id="tspan333-5">Leiter</tspan></text>
+         id="tspan333-5">Leitende</tspan></text>
     <g
        id="g5111"
        transform="translate(21.443786,1.9486256)">
@@ -1569,7 +1687,7 @@
          class="user"
          id="aolv_club1_team1_team1_grp1_member">
         <title
-           id="title4324-7-3-1">Lagerleiter</title>
+           id="title4324-7-3-1">Lagerleitende</title>
       </path>
       <path
          sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -1582,7 +1700,7 @@
          class="user"
          id="aolv_club1_team1_team1_grp1_members">
         <title
-           id="title4324-7-4-6-1">Lagerleiter</title>
+           id="title4324-7-4-6-1">Lagerleitende</title>
       </path>
     </g>
     <g
@@ -1599,7 +1717,7 @@
          class="user"
          id="aolv_club1_team1_team1_grp1_exts">
         <title
-           id="title4326-8-13-3">externe Lagerleiter</title>
+           id="title4326-8-13-3">externe Lagerleitende</title>
       </path>
       <path
          sodipodi:nodetypes="sssssccccccccccc"
@@ -1611,7 +1729,7 @@
          class="user"
          id="aolv_club1_team1_team1_grp1_ext">
         <title
-           id="title4326-8-8-7-3">externer Lagereiter</title>
+           id="title4326-8-8-7-3">externe Lagerleitungsperson</title>
       </path>
     </g>
     <g
@@ -1650,7 +1768,7 @@
            d="m 47.456363,62.285658 c -1.4883,0.0176 -2.66352,-1.17705 -2.91695,-2.45677 -0.37396,-1.45358 0.2718,-3.20435 1.7936,-3.87199 1.12392,-0.50416 2.53869,-0.082 3.24762,0.83594 1.28599,1.52141 1.00799,4.06466 -0.81079,5.12947 -0.39204,0.22537 -0.84893,0.36377 -1.31348,0.36335 z m -6.08542,6.601559 c 0.16478,-1.512628 0.23644,-3.052209 0.70319,-4.518569 0.29968,-0.91039 1.31108,-1.31559 2.13011,-1.75914 0.65994,-0.33092 1.03121,0.47817 1.59795,0.64179 1.33219,0.68435 3.06923,0.36871 4.14654,-0.5859 0.61007,-0.37397 1.22878,0.33254 1.7668,0.54914 0.97514,0.45198 1.22116,1.50912 1.37176,2.41365 0.19561,1.08077 0.31253,2.17165 0.45448,3.259029 -4.05694,0 -8.11389,0 -12.17083,0 z"
            style="fill:#7fba42;stroke:none;stroke-width:0.25378129">
           <title
-             id="title4337-07-4">Club Leiter</title>
+             id="title4337-07-4">Club Leitende</title>
         </path>
         <path
            id="aolv_club2_admin"
@@ -1662,7 +1780,7 @@
            d="m 28.122563,62.285244 c -1.59544,0 -3.01625,-1.3335 -3.01625,-3.37608 0,-1.58486 1.20121,-3.2094 2.96069,-3.2094 1.71714,0 2.97391,1.57163 2.97391,3.28613 0,1.98173 -1.48166,3.29935 -2.91835,3.29935 z m -6.08542,6.643689 c 0.13759,-1.4605 0.32279,-3.455459 0.67204,-4.463519 0.1614,-0.45773 0.39688,-0.78581 0.77523,-1.06098 0.24607,-0.18256 1.11919,-0.6641 1.28059,-0.74348 0.28045,-0.14552 0.56885,-0.22225 0.81756,0 1.48167,1.30969 3.52954,1.27 5.03237,0.005 0.17463,-0.17992 0.4498,-0.13229 0.63236,-0.0608 0.28839,0.11112 1.20914,0.653521 1.38377,0.764641 0.508,0.33338 0.78317,0.77788 0.98689,1.613959 0.2593,1.129771 0.41275,2.566459 0.59003,3.944941 z"
            inkscape:label="#club2_admin">
           <title
-             id="title4320-0-1">Club Administrator</title>
+             id="title4320-0-1">Club Administrator:in</title>
         </path>
         <g
            id="g5553">
@@ -1687,8 +1805,31 @@
              class="user"
              id="aolv_club2_member">
             <title
-               id="title4320-3-4-3-3">Clubmitglied</title>
+               id="title4320-3-4-3-3">Clubmitglied (Kind mit Elternzugang)</title>
           </path>
+        </g>
+        <path
+           id="parent-access-link"
+           d="M 77.5,66.7 H 71.4 m 1.7,-1.1 -1.7,1.1 1.7,1.1"
+           fill="none"
+           stroke="#713f9d"
+           stroke-width="0.55"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           pointer-events="none">
+          <title>Elternzugang: verwaltende Person zum Kind</title>
+        </path>
+        <g
+           id="aolv_club2_no2fa"
+           class="user"
+           onmouseenter="hideOthers(evt)"
+           onmouseleave="showAll(evt)"
+           fill="#2072b8">
+          <title>Clubmitglied mit Login, ohne 2FA; verwaltet das Kind</title>
+          <rect x="78" y="59" width="8" height="10" fill="transparent" />
+          <circle cx="82" cy="61.5" r="2.1" />
+          <path d="M 78.5,68.9 C 78.7,66 79,65 80.1,64.4 C 81.1,65.3 82.9,65.3 83.9,64.4 C 85,65 85.3,66 85.5,68.9 Z" />
+          <path d="M 80.5,67 H 83.5" fill="none" stroke="#ffffff" stroke-width="0.8" />
         </g>
       </g>
       <g
@@ -1742,7 +1883,7 @@
                inkscape:connector-curvature="0"
                d="m 21.477112,107.5351 c -0.93064,0 -1.75943,-0.88424 -1.75943,-2.23869 0,-1.05093 0.70069,-2.12817 1.72702,-2.12817 1.00164,0 1.73474,1.04215 1.73474,2.17906 0,1.31409 -0.86428,2.1878 -1.70233,2.1878 z m -3.54972,4.40544 c 0.0803,-0.96845 0.18829,-2.29131 0.39201,-2.95976 0.0941,-0.30351 0.23151,-0.52106 0.45221,-0.70354 0.14353,-0.12107 0.65283,-0.44037 0.74698,-0.49301 0.1636,-0.0965 0.33182,-0.14735 0.4769,0 0.86428,0.86847 2.05884,0.84215 2.93547,0.004 0.10186,-0.11938 0.26237,-0.0876 0.36886,-0.0404 0.16822,0.0738 0.70531,0.43335 0.80718,0.50705 0.29632,0.22106 0.45683,0.51581 0.57567,1.07021 0.15125,0.74915 0.24076,1.70183 0.34417,2.6159 z">
               <title
-                 id="title4320-3-4-4">Gruppenmitglied</title>
+                 id="title4320-3-4-4">Gruppenmitglied (Kind mit Elternzugang)</title>
             </path>
           </g>
           <g
@@ -1795,7 +1936,7 @@
                  y="96.457222"
                  x="65.573723"
                  sodipodi:role="line"
-                 id="tspan333-50">Leiter</tspan></text>
+                 id="tspan333-50">Leitende</tspan></text>
             <g
                id="g5753"
                transform="translate(0.05469585)">
@@ -1813,7 +1954,7 @@
                    d="m 58.365581,107.2177 c -0.94192,0 -1.72244,-0.87578 -1.72244,-2.17223 0,-1.16946 0.81756,-2.08227 1.64306,-2.08227 1.09009,0 1.73303,1.10595 1.73303,2.07433 0,1.55046 -1.03188,2.18017 -1.65365,2.18017 z m -3.50308,4.29683 c 0.0741,-0.93398 0.19314,-2.15636 0.34925,-2.78342 0.11112,-0.44979 0.3122,-0.6985 0.54504,-0.86519 l 0.48948,-0.32808 c 0.17727,-0.12171 0.42598,-0.29898 0.63235,-0.12964 0.80698,0.8202 1.9394,0.87312 2.8919,0.0132 0.0847,-0.0688 0.24606,-0.0767 0.33073,-0.0318 0.21166,0.09 0.48948,0.29897 0.73554,0.45772 0.4101,0.29105 0.54769,0.62707 0.65352,1.15359 0.15346,0.68527 0.23548,1.74625 0.29369,2.51354 z"
                    sodipodi:nodetypes="sssssccccccccccc">
                   <title
-                     id="title4324-7-3-36">Leiter</title>
+                     id="title4324-7-3-36">Leitende</title>
                 </path>
                 <path
                    id="aolv_club2_grp1_grp1_members"
@@ -1826,7 +1967,7 @@
                    d="m 60.082731,106.76526 c 0.60854,-0.96573 0.64822,-2.33627 -0.0291,-3.39196 0.48947,-0.0688 0.88635,-0.2249 1.26206,-0.6006 0.11377,-0.10319 0.27781,-0.0847 0.43921,0.008 0.19579,0.10055 0.39952,0.24342 0.6006,0.36777 0.38629,0.25135 0.55033,0.59267 0.635,0.96837 0.18785,0.84667 0.26458,1.79388 0.34396,2.74108 h -2.97392 c -0.082,-0.037 -0.16139,-0.0741 -0.27781,-0.0926 z m -8.91911,1.97908 c 0.0661,-0.84137 0.18521,-2.08227 0.33867,-2.73314 0.0847,-0.34925 0.20637,-0.66146 0.55033,-0.91017 0.24077,-0.1614 0.47625,-0.33602 0.6985,-0.46038 0.14023,-0.0794 0.31486,-0.10583 0.43127,0 0.7964,0.82021 1.98438,0.87577 2.96598,-0.0291 -0.12171,0.84933 0.082,1.60074 0.43392,2.15373 -0.22754,0.0185 -0.75406,0.36512 -1.18004,0.69319 -0.37836,0.30693 -0.59267,0.73291 -0.71173,1.28588 z m 8.75506,-6.20184 c -0.97895,0 -1.72773,-0.94192 -1.72773,-2.14843 0,-1.008064 0.65088,-2.108718 1.70392,-2.108718 0.91281,0 1.67746,0.968364 1.67746,2.114008 0,1.25678 -0.84667,2.14314 -1.65365,2.14314 z m -5.23345,1.92353 c -1.29911,0 -1.75948,-1.35731 -1.75948,-2.09287 0,-1.23031 0.75935,-2.1643 1.6801,-2.1643 0.9234,0 1.70127,0.93928 1.70127,2.1643 0.0132,1.17212 -0.85196,2.09287 -1.62189,2.09287 z"
                    sodipodi:nodetypes="ccccccccccccccccccccsssssssscs">
                   <title
-                     id="title4324-7-4-6-9">Leiter</title>
+                     id="title4324-7-4-6-9">Leitende</title>
                 </path>
               </g>
               <g
@@ -1842,7 +1983,7 @@
                    inkscape:label="#club2_grp1_grp1_exts"
                    sodipodi:nodetypes="ccccccccccccccccccccsssssssscs">
                   <title
-                     id="title4326-8-13-6">externe Leiter</title>
+                     id="title4326-8-13-6">externe Leitende</title>
                 </path>
                 <path
                    id="aolv_club2_grp1_grp1_ext"
@@ -1855,7 +1996,7 @@
                    inkscape:label="#club2_grp1_grp1_ext"
                    sodipodi:nodetypes="sssssccccccccccc">
                   <title
-                     id="title4326-8-8-7-9">externer Leiter</title>
+                     id="title4326-8-8-7-9">externe Leitungsperson</title>
                 </path>
               </g>
             </g>
@@ -1900,7 +2041,7 @@
            d="m 108.33672,119.62908 c -1.59544,0 -3.01625,-1.3335 -3.01625,-3.37607 0,-1.58486 1.20121,-3.20941 2.96069,-3.20941 1.71714,0 2.97392,1.57164 2.97392,3.28613 0,1.98173 -1.48167,3.29935 -2.91836,3.29935 z m -6.08542,6.64369 c 0.13759,-1.4605 0.3228,-3.45546 0.67205,-4.46352 0.16139,-0.45773 0.39687,-0.78581 0.77523,-1.06098 0.24606,-0.18256 1.11918,-0.6641 1.28058,-0.74348 0.28046,-0.14552 0.56885,-0.22225 0.81756,0 1.48167,1.30969 3.52954,1.27 5.03238,0.005 0.17462,-0.17991 0.4498,-0.13228 0.63236,-0.0608 0.28839,0.11112 1.20914,0.65352 1.38376,0.76464 0.508,0.33338 0.78318,0.77788 0.9869,1.61396 0.25929,1.12977 0.41275,2.56646 0.59003,3.94496 z"
            inkscape:label="#club2_team2_admin">
           <title
-             id="title4320-9-1-9-0">Vereinsreise-Administrator</title>
+             id="title4320-9-1-9-0">Vereinsreise-Administrator:in</title>
         </path>
         <g
            id="g5607"
@@ -1915,7 +2056,7 @@
              class="user"
              id="aolv_club2_team2_member">
             <title
-               id="title4324-7-7-9-6">Teilnehmer Vereinreise</title>
+               id="title4324-7-7-9-6">Teilnehmende:r Vereinsreise (Kind mit Elternzugang)</title>
           </path>
           <path
              sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -1927,7 +2068,7 @@
              class="user"
              id="aolv_club2_team2_members">
             <title
-               id="title4324-7-7-2-1-7">Teilnehmer Vereinsreise</title>
+               id="title4324-7-7-2-1-7">Teilnehmende Vereinsreise</title>
           </path>
         </g>
         <g
@@ -1943,7 +2084,7 @@
              class="user"
              id="aolv_club2_team2_ext">
             <title
-               id="title4326-8-1-8-4">externer Teilnehmer Vereinsreise</title>
+               id="title4326-8-1-8-4">externe:r Teilnehmende:r Vereinsreise</title>
           </path>
           <path
              sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -1956,7 +2097,7 @@
              class="user"
              id="aolv_club2_team2_exts">
             <title
-               id="title4326-8-1-9-6-7">externe Teilnehmer Vereinsreise</title>
+               id="title4326-8-1-9-6-7">externe Teilnehmende Vereinsreise</title>
           </path>
         </g>
       </g>
@@ -2000,7 +2141,7 @@
              class="user"
              id="aolv_club2_team1_leader">
             <title
-               id="title4337-0-4-3">OK-Leiter</title>
+               id="title4337-0-4-3">OK-Leitende</title>
           </path>
           <path
              d="m 107.76208,59.337378 c -1.59544,0 -3.01625,-1.33351 -3.01625,-3.37609 0,-1.58487 1.20121,-3.20941 2.96069,-3.20941 1.71714,0 2.9739,1.57163 2.9739,3.28614 0,1.98173 -1.48165,3.29936 -2.91834,3.29936 z m -6.08542,6.643682 c 0.13759,-1.460498 0.3228,-3.455457 0.67205,-4.463517 0.16139,-0.45773 0.39687,-0.78581 0.77523,-1.06098 0.24606,-0.182555 1.11918,-0.664095 1.28058,-0.743475 0.28046,-0.14552 0.56885,-0.22225 0.81756,0 1.48167,1.309685 3.52954,1.269995 5.03238,0.005 0.17462,-0.17992 0.44978,-0.13229 0.63234,-0.0608 0.28841,0.11112 1.20916,0.65352 1.38378,0.76464 0.508,0.333376 0.78316,0.777876 0.9869,1.613956 0.25929,1.12977 0.41275,2.566458 0.59001,3.944938 z"
@@ -2011,7 +2152,7 @@
              class="user"
              id="aolv_club2_team1_admin">
             <title
-               id="title4320-9-15-7">OK Administrator</title>
+               id="title4320-9-15-7">OK Administrator:in</title>
           </path>
         </g>
         <g
@@ -2151,7 +2292,7 @@
                  class="user"
                  id="aolv_club2_team1_grp2_member">
                 <title
-                   id="title4324-7-3-3-39-4">Helfer Ressort A</title>
+                   id="title4324-7-3-3-39-4">Helfer:in Ressort A</title>
               </path>
               <path
                  sodipodi:nodetypes="ccccccccccccccccccccsssssssscs"
@@ -2164,7 +2305,7 @@
                  class="user"
                  id="aolv_club2_team1_grp2_members">
                 <title
-                   id="title4324-7-4-6-3-53-3">Helfer Ressort A</title>
+                   id="title4324-7-4-6-3-53-3">Helfer:innen Ressort A</title>
               </path>
             </g>
             <g
@@ -2181,7 +2322,7 @@
                  class="user"
                  id="aolv_club2_team1_grp2_exts">
                 <title
-                   id="title4326-8-13-2-5-1">externe Helfer Ressort A</title>
+                   id="title4326-8-13-2-5-1">externe Helfer:innen Ressort A</title>
               </path>
               <path
                  sodipodi:nodetypes="sssssccccccccccc"
@@ -2194,7 +2335,7 @@
                  class="user"
                  id="aolv_club2_team1_grp2_ext">
                 <title
-                   id="title4326-8-8-7-2-3-4">externer Helfer Ressort A</title>
+                   id="title4326-8-8-7-2-3-4">externe:r Helfer:in Ressort A</title>
               </path>
             </g>
           </g>
@@ -2250,14 +2391,16 @@
        sodipodi:nodetypes="ccc" />
     <path
        id="admin-0"
+       transform="translate(0,-2.11986)"
        style="fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:0.26458332"
        inkscape:connector-curvature="0"
        d="m 241.14605,70.344078 c -1.59544,0 -3.01625,-1.33351 -3.01625,-3.37609 0,-1.58487 1.20121,-3.20941 2.96069,-3.20941 1.71714,0 2.9739,1.57163 2.9739,3.28614 0,1.98173 -1.48165,3.29936 -2.91834,3.29936 z m -6.08542,6.64369 c 0.13759,-1.4605 0.3228,-3.45546 0.67205,-4.46352 0.16139,-0.45773 0.39687,-0.78581 0.77523,-1.06098 0.24606,-0.18256 1.11918,-0.6641 1.28058,-0.74348 0.28046,-0.14552 0.56885,-0.22225 0.81756,0 1.48167,1.30969 3.52954,1.27 5.03238,0.005 0.17462,-0.17992 0.44978,-0.13229 0.63234,-0.0608 0.28841,0.11112 1.20916,0.65352 1.38378,0.76464 0.508,0.33338 0.78316,0.77788 0.9869,1.61396 0.2593,1.12977 0.41276,2.56646 0.59001,3.94494 z">
       <title
-         id="title4320-9-15-5-6">Administrator</title>
+         id="title4320-9-15-5-6">Administrator:in</title>
     </path>
     <text
        xml:space="preserve"
+       transform="translate(0,-2.11986)"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444447px;line-height:6.61458254px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
        x="254.57838"
        y="69.167389"
@@ -2266,12 +2409,12 @@
          id="tspan4913-3"
          x="254.57838"
          y="69.167389"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444447px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;stroke-width:0.26458332">lokaler</tspan><tspan
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444447px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;stroke-width:0.26458332">lokale:r</tspan><tspan
          id="tspan1248"
          sodipodi:role="line"
          x="254.57838"
          y="75.781975"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444447px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;stroke-width:0.26458332">Administrator</tspan></text>
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444447px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;stroke-width:0.26458332">Administrator:in</tspan></text>
     <path
        style="fill:none;stroke:#000000;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-end:url(#Arrow1Lend-21)"
        d="m 50.895952,-46.429167 c 0,0 0,0 4.056944,7.9375"
@@ -2289,12 +2432,42 @@
        d="m 889.08741,751.68577 c 1.39039,-12.8637 2.45201,-15.32264 7.83131,-18.13907 l 3.61739,-1.89394 2.88096,1.90653 c 2.18647,1.44694 3.86664,1.9677 6.96991,2.16029 3.56204,0.22106 4.59239,-0.0121 7.99572,-1.8097 l 3.90677,-2.06348 3.3745,1.83636 c 1.85598,1.00999 3.92403,2.58635 4.59567,3.50301 1.16865,1.59501 2.57325,7.68731 3.49674,15.16667 l 0.43214,3.5 h -22.77574 -22.77574 z"
        id="path4877"
        inkscape:connector-curvature="0"
-       transform="matrix(0.26458333,0,0,0.26458333,0,-123)" />
+       transform="matrix(0.26458333,0,0,0.26458333,0,-125.11986)" />
     <path
        style="fill:#ff8800;fill-opacity:1;stroke-width:0.50393701;stroke-miterlimit:4;stroke-dasharray:none"
        d="m 907.10955,729.58138 c -6.46868,-2.81758 -8.79606,-12.185 -4.60727,-18.54368 4.18169,-6.3479 13.14717,-6.30067 17.45516,0.0919 6.48247,9.61934 -2.73471,22.85675 -12.84789,18.45173 z"
        id="path4879"
        inkscape:connector-curvature="0"
-       transform="matrix(0.26458333,0,0,0.26458333,0,-123)" />
+       transform="matrix(0.26458333,0,0,0.26458333,0,-125.11986)" />
+    <circle
+       id="household-club-member"
+       cx="88.8" cy="-11.2" r="1.5"
+       fill="#00877c" stroke="#ffffff" stroke-width="0.5"
+       pointer-events="none" />
+    <circle
+       id="household-team-member"
+       cx="188.5" cy="-12.3" r="1.5"
+       fill="#00877c" stroke="#ffffff" stroke-width="0.5"
+       pointer-events="none" />
+    <circle
+       id="household-external-member"
+       cx="84.4" cy="113.7" r="1.5"
+       fill="#00877c" stroke="#ffffff" stroke-width="0.5"
+       pointer-events="none" />
+    <rect
+       id="child-club-member"
+       x="76.8" y="69.7" width="2.8" height="2.8"
+       fill="#713f9d" stroke="#ffffff" stroke-width="0.4"
+       pointer-events="none" />
+    <rect
+       id="child-youth-member"
+       x="29.1" y="112.3" width="2.8" height="2.8"
+       fill="#713f9d" stroke="#ffffff" stroke-width="0.4"
+       pointer-events="none" />
+    <rect
+       id="child-trip-member"
+       x="141.85" y="126.8" width="2.8" height="2.8"
+       fill="#713f9d" stroke="#ffffff" stroke-width="0.4"
+       pointer-events="none" />
   </g>
 </svg>
